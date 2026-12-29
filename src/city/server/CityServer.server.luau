@@ -19,12 +19,14 @@ local Combat = require(Server.Combat)
 local Shop = require(Server.Shop)
 local NameTags = require(Server.NameTags)
 local MapBuilder = require(Server.MapBuilder)
+local Admin = require(Server.Admin)
 local _ = Combat -- โหลดเพื่อผูก Remote
 
 Players.CharacterAutoLoads = false
 
 MapBuilder.Build()
 Shop.Init()
+Admin.Init()
 Presence.Start()
 
 -- ค่าเลือดตอนเกิดครั้งถัดไป + เกิดที่โรงพยาบาลไหม

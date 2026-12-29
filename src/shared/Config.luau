@@ -26,6 +26,12 @@ Config.Cities = {
 -- เวลาทดสอบใน Studio (PlaceId ยังไม่ตรงกับเซิร์ฟไหน) ให้ถือว่าเป็นเซิร์ฟนี้
 Config.StudioCityId = 1
 
+-- รายชื่อแอดมินเพิ่มเติม (ใส่เลข UserId หรือชื่อ Username ใน Roblox ได้เลย)
+-- เจ้าของแมพ (Creator) และโหมดทดสอบใน Studio จะได้แอดมินอัตโนมัติอยู่แล้ว
+Config.Admins = {
+	"Selmaya",
+}
+
 -- ระบบเซิร์ฟ / คิว (หน่วย: วินาที)
 Config.Directory = {
 	HeartbeatInterval = 5, -- เมืองส่งจำนวนคนทุกกี่วิ

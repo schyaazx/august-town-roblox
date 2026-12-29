@@ -26,6 +26,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local WeaponDefs = require(ReplicatedStorage.Shared.WeaponDefs)
 local ClientState = require(script.Parent.ClientState)
 local Poses = require(script.Parent.Poses)
+local ShiftLock = require(script.Parent.ShiftLock)
 
 local Remotes = {
 	Attack = Net.Event("Attack"),
@@ -191,7 +192,7 @@ function CombatController.SetLock(on: boolean)
 		lockHeld = false
 	end
 	if hum then
-		hum.AutoRotate = not lockHeld
+		hum.AutoRotate = not lockHeld and not ShiftLock.IsActiveLock()
 	end
 	setMarker(ClientState.locked)
 	ClientState.Fire("lock")
@@ -433,6 +434,10 @@ function CombatController.Init()
 			if ClientState.downed then
 				CombatController.RequestRespawn()
 			end
+		elseif input.KeyCode == Enum.KeyCode.F2 then
+			if LocalPlayer:GetAttribute("IsAdmin") == true then
+				ClientState.TogglePanel("admin")
+			end
 		elseif input.KeyCode == Enum.KeyCode.Escape then
 			ClientState.SetPanel(nil)
 		elseif hotkeys[input.KeyCode] then
@@ -448,14 +453,13 @@ function CombatController.Init()
 		end
 	end)
 
-	-- หันหาเป้าทุกเฟรมตอนล็อค + ลดระดับกล้องตอนย่อตัวแบบสมูท
+	-- หันหาเป้าทุกเฟรมตอนล็อค + ผสมมุมกล้อง ShiftLock (Alt) และย่อตัวแบบสมูท
 	RunService.RenderStepped:Connect(function(dt)
 		local char, hum, root = getChar()
 		if char and hum then
 			local targetY = if char:GetAttribute("Crouching") == true then -0.95 else 0
 			crouchCameraY += (targetY - crouchCameraY) * math.min(1, dt * 14)
-			local cur = hum.CameraOffset
-			hum.CameraOffset = Vector3.new(cur.X, crouchCameraY, cur.Z)
+			hum.CameraOffset = Vector3.new(ShiftLock.GetOffsetX(), crouchCameraY, 0)
 		end
 
 		if not lockHeld then

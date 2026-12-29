@@ -25,5 +25,6 @@ return {
 	Emote = Net.Event("Emote"), -- (name)
 	RequestRespawn = Net.Event("RequestRespawn"),
 	BackToLobby = Net.Event("BackToLobby"),
+	AdminAction = Net.Event("AdminAction"), -- (command: string, targetUserId: number?)
 	Buy = Net.Function("Buy"), -- (itemId, count) -> (ok, message)
 }

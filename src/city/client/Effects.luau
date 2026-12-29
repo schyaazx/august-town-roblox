@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Net = require(ReplicatedStorage.Shared.Net)
 local CombatController = require(script.Parent.CombatController)
 local Poses = require(script.Parent.Poses)
+local ShiftLock = require(script.Parent.ShiftLock)
 
 local Effects = {}
 
@@ -135,15 +136,16 @@ function Effects.Shake(intensity: number, duration: number)
 		local start = os.clock()
 		while os.clock() - start < duration do
 			local k = 1 - (os.clock() - start) / duration
+			local baseX = ShiftLock.GetOffsetX()
 			local baseY = CombatController.GetBaseCameraY()
 			hum.CameraOffset = Vector3.new(
-				(math.random() - 0.5) * intensity * k,
+				baseX + (math.random() - 0.5) * intensity * k,
 				baseY + (math.random() - 0.5) * intensity * k,
 				0
 			)
 			task.wait()
 		end
-		hum.CameraOffset = Vector3.new(0, CombatController.GetBaseCameraY(), 0)
+		hum.CameraOffset = Vector3.new(ShiftLock.GetOffsetX(), CombatController.GetBaseCameraY(), 0)
 	end)
 end
 

@@ -89,15 +89,15 @@ function HUD.Init(screen: ScreenGui)
 		UI.new("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
 			HorizontalAlignment = Enum.HorizontalAlignment.Right,
-			Padding = UDim.new(0, 8),
+			Padding = UDim.new(0, 6),
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
 
-	local function makeTopBtn(order: number, text: string, panelName: string)
+	local function makeTopBtn(order: number, text: string, panelName: string, width: number?)
 		local btn = UI.button({
 			LayoutOrder = order,
-			Size = UDim2.fromOffset(104, 34),
+			Size = UDim2.fromOffset(width or 102, 34),
 			BackgroundColor3 = T.PanelLight,
 			Text = text,
 			TextSize = 13,
@@ -111,9 +111,19 @@ function HUD.Init(screen: ScreenGui)
 		return btn
 	end
 
-	local invTopBtn = makeTopBtn(1, "🎒 กระเป๋า [I]", "inventory")
-	local emoteTopBtn = makeTopBtn(2, "💃 ท่าทาง [X]", "emote")
-	local menuTopBtn = makeTopBtn(3, "⚙️ เมนู", "menu")
+	local adminTopBtn = makeTopBtn(0, "🛡️ แอดมิน [F2]", "admin", 112)
+	adminTopBtn.Visible = false
+	local invTopBtn = makeTopBtn(1, "🎒 กระเป๋า [I]", "inventory", 104)
+	local emoteTopBtn = makeTopBtn(2, "💃 ท่าทาง [X]", "emote", 102)
+	local menuTopBtn = makeTopBtn(3, "⚙️ เมนู", "menu", 84)
+
+	local function updateAdminVisibility()
+		local isAdmin = LocalPlayer:GetAttribute("IsAdmin") == true
+		adminTopBtn.Visible = isAdmin
+		topRight.Size = UDim2.fromOffset(if isAdmin then 420 else 310, 82)
+	end
+	LocalPlayer:GetAttributeChangedSignal("IsAdmin"):Connect(updateAdminVisibility)
+	updateAdminVisibility()
 
 	-- =========================================================
 	-- 2) การ์ดสถานะผู้เล่น: ชื่อ, เงิน, เลือด, เกราะ (มุมซ้ายล่าง)
@@ -539,11 +549,11 @@ function HUD.Init(screen: ScreenGui)
 	end)
 
 	local helpText = table.concat({
-		"• Shift ค้าง = วิ่งสปรินต์ FiveM | Ctrl หรือ V = ย่อตัว/ย่อง Stealth",
+		"• Alt = เปิด/ปิด ShiftLock | Shift ค้าง = วิ่งสปรินต์ | Ctrl หรือ V = ย่อตัว",
 		"• คลิกซ้าย = ตี/แทง | คลิกขวาค้าง = ล็อคเป้า | C = พุ่งหลบ | Z = รำ FiveM",
-		"• 💥 ไม้ตีหัวติด 100 : เล็งเมาส์ที่หัว (ยิ่งออกรำ Z หรือกระโดดฟาดยิ่งติดง่าย) = หัวแตกติด 100 สลบทันที!",
-		"• 🔪 ปากฉลามติดอีโม : แทงสวนตอนศัตรูง้างไม้ / อ้อมแทงหลัง / ย่องหรือรำแทงประชิด = ล็อคท่าจ้วงติดอีโมทีเดียวสลบ!",
-		"• เลข 1-5 : ช่องลัดอาวุธ/ยา | I : กระเป๋า | X : ท่าทาง | E ค้าง : ชุบเพื่อน / ร้านค้า",
+		"• 💥 ไม้ตีติด 100 : ยืนหันหน้าประจันกันตรง ๆ ในระยะไม้ = ตีติด 100 ทันที! (มุมอื่นสุ่มติด)",
+		"• 🔪 ปากฉลาม : แทงไว สวนไม้ได้ และมีโอกาสสุ่มติดอีโมทีเดียวสลบ",
+		"• เลข 1-5 : ช่องลัด | I : กระเป๋า | X : ท่าทาง | F2 : แอดมิน (ชุบทั้งเซิร์ฟ)",
 	}, "\n")
 
 	UI.label({
@@ -646,6 +656,7 @@ function HUD.Init(screen: ScreenGui)
 		local p = ClientState.openPanel
 		emotePopup.Visible = (p == "emote")
 		menuModal.Visible = (p == "menu")
+		adminTopBtn.BackgroundColor3 = if p == "admin" then T.Accent2 else T.PanelLight
 		invTopBtn.BackgroundColor3 = if p == "inventory" then T.Accent else T.PanelLight
 		emoteTopBtn.BackgroundColor3 = if p == "emote" then T.Accent else T.PanelLight
 		menuTopBtn.BackgroundColor3 = if p == "menu" then T.Accent else T.PanelLight

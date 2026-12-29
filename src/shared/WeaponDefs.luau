@@ -1,8 +1,11 @@
 --[[
 	WeaponDefs — ค่าการต่อสู้ของแต่ละอาวุธแบบ FiveM (ปรับสมดุลที่นี่)
 
-	Bat (ไม้)       : ฟาดโดนหัว = คริติด 100 สลบทันที (ทะลุเกราะ)
-	Knife (ปากฉลาม) : แทงสวนง้างไม้ / แทงข้างหลัง / ย่องหรือรำประชิด = ติดอีโมล็อคท่าแทงทีเดียวสลบ!
+	Bat (ไม้)       : Hitbox กล่อง 3 มิติข้างหน้าตัว
+	                  - ยืนหันหน้าประจันกันตรง ๆ (Face-to-Face) ในระยะไม้ = ตีติด 100 ทันที!
+	                  - มุมอื่น ๆ (ด้านข้าง/หลัง/เฉียง) = สุ่มโอกาสติด 100
+	Knife (ปากฉลาม) : แทงไว สุ่มโอกาส "ติดอีโม" (ไม่มีการันตี 100% แล้ว)
+	                  ถ้าแทงสวนจังหวะง้างไม้แต่สุ่มไม่ติดอีโม จะได้ดาเมจ "สวน!" + ยกเลิกไม้ศัตรูแทน
 ]]
 
 local WeaponDefs = {
@@ -10,6 +13,8 @@ local WeaponDefs = {
 		Name = "หมัด",
 		Damage = { 5, 8 },
 		Range = 4.6,
+		HitboxSize = Vector3.new(3.8, 4.8, 4.8),
+		HitboxForward = 2.4,
 		Windup = 0.15,
 		Cooldown = 0.48,
 		CritChance = 0.08,
@@ -21,7 +26,9 @@ local WeaponDefs = {
 	Bat = {
 		Name = "ไม้",
 		Damage = { 20, 26 },
-		Range = 7.6,
+		Range = 7.2,
+		HitboxSize = Vector3.new(4.8, 5.4, 7.2), -- กล่อง Hitbox 3D ด้านหน้าตัว
+		HitboxForward = 3.5,
 		Windup = 0.36,
 		Cooldown = 0.92,
 		CritChance = 0.16,
@@ -29,18 +36,22 @@ local WeaponDefs = {
 		CritStagger = 1.5,
 		LungeSpeed = 18,
 		Pose = "BatSwing",
-		Counterable = true, -- โดนปากฉลามสวนติดอีโมได้ระหว่างง้าง
-		-- ระบบตีโดนหัวติดร้อย (Headshot Crit 100%)
+		Counterable = true,
+		-- ยืนหันหน้าเข้าหากันตรง ๆ แบบในรูป = ตีติด 100 / มุมอื่น = สุ่มเอา
 		HeadshotOneShot = true,
-		HeadshotAimRadius = 2.1, -- เล็งใกล้หัวในรัศมีนี้จะคิดเป็นเล็งหัว
-		HeadshotChanceAimed = 0.65, -- โอกาสติด 100 เมื่อเล็งหัวตรง ๆ
-		HeadshotChanceRam = 0.88, -- โอกาสติด 100 เมื่อออกรำ/กระโดดฟาดเล็งหัว
-		HeadshotChanceBase = 0.25, -- โอกาสหวดเฉี่ยวหัวติด 100 ในระยะกลางปกติ
+		FaceToFaceMinDist = 1.4,
+		FaceToFaceMaxDist = 6.5, -- ระยะหน้าไม้ประจันหน้ากัน
+		FaceToFaceAttackerDot = 0.78, -- เราหันหน้าตรงใส่เป้า (~38 องศา)
+		FaceToFaceTargetDot = 0.72, -- เป้าหันหน้ามองกลับมาหาเรา (~43 องศา)
+		HeadshotRandomChance = 0.14, -- มุมอื่น ๆ สุ่มติดร้อย 14%
+		HeadshotRandomRamChance = 0.22, -- มุมอื่น ๆ ถ้าออกรำตี สุ่มติดร้อย 22%
 	},
 	Knife = {
 		Name = "ปากฉลาม",
 		Damage = { 10, 14 },
-		Range = 5.2,
+		Range = 5.0,
+		HitboxSize = Vector3.new(3.8, 4.8, 5.2),
+		HitboxForward = 2.5,
 		Windup = 0.13,
 		Cooldown = 0.40,
 		CritChance = 0.08,
@@ -49,12 +60,14 @@ local WeaponDefs = {
 		LungeSpeed = 24,
 		Pose = "KnifeStab",
 		CanCounter = true,
-		-- ระบบแทงติดอีโมทีเดียวตาย (One-Shot Emote Execution)
+		CounterDamage = 28, -- ดาเมจสวนไม้กรณีสุ่มไม่ติดอีโม
+		CounterStagger = 1.0,
+		-- สุ่มติดอีโมเท่านั้น (ไม่ติด 100% แล้ว)
 		EmoteKill = true,
-		EmoteRange = 4.6, -- ระยะคว้าตัวติดอีโม
-		EmoteDuration = 0.58, -- เวลาล็อคท่าแทงคู่ก่อนเหยื่อล้มพับ
-		EmoteChanceRamOrCrouch = 0.75, -- โอกาสติดอีโมเมื่อรำเข้าแทงหรือย่องแทงระยะประชิด
-		EmoteChanceClose = 0.28, -- โอกาสติดอีโมเมื่อแทงจ่อตัวระยะเผาขน (< 3.3 stud)
+		EmoteRange = 4.6,
+		EmoteDuration = 0.58,
+		EmoteChanceBase = 0.12, -- แทงประชิดปกติ สุ่มติดอีโม 12%
+		EmoteChanceBonus = 0.24, -- สวนไม้ / เข้าหลัง / รำหรือย่องแทง สุ่มติดอีโม 24%
 	},
 }
 

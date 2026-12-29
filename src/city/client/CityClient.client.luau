@@ -2,7 +2,7 @@
 	CityClient — จุดเริ่มฝั่ง Client ของเซิร์ฟเมือง
 	- ปิด Backpack มาตรฐานของ Roblox และปิดปุ่ม Reset Character (กันกดฆ่าตัวตายหนี RP)
 	- เชื่อมข้อมูล Sync / Downed เข้า ClientState
-	- เริ่มระบบ Effects, CombatController, HUD, InventoryUI, ShopUI, MobileControls
+	- เริ่มระบบ ShiftLock (ปุ่ม Alt), Effects, CombatController, HUD, InventoryUI, ShopUI, AdminUI, MobileControls
 ]]
 
 local Players = game:GetService("Players")
@@ -14,11 +14,13 @@ local UI = require(ReplicatedStorage.Shared.UI)
 
 local Client = script.Parent
 local ClientState = require(Client.ClientState)
+local ShiftLock = require(Client.ShiftLock)
 local Effects = require(Client.Effects)
 local CombatController = require(Client.CombatController)
 local HUD = require(Client.HUD)
 local InventoryUI = require(Client.InventoryUI)
 local ShopUI = require(Client.ShopUI)
+local AdminUI = require(Client.AdminUI)
 local MobileControls = require(Client.MobileControls)
 
 local LocalPlayer = Players.LocalPlayer
@@ -61,21 +63,23 @@ Net.Event("Sync").OnClientEvent:Connect(function(payload)
 	ClientState.Fire("inv")
 end)
 
--- รับสถานะล้ม / ชุบ
+-- รับสถานะล้ม / ชุบ (อนุญาตให้แอดมินยังเปิดหน้า Admin Panel ได้แม้ตัวเองสลบอยู่)
 Net.Event("Downed").OnClientEvent:Connect(function(isDowned: boolean, bleedEnd: number?)
 	ClientState.downed = (isDowned == true)
 	ClientState.bleedEnd = bleedEnd or 0
-	if ClientState.downed then
+	if ClientState.downed and ClientState.openPanel ~= "admin" then
 		ClientState.SetPanel(nil)
 	end
 	ClientState.Fire("downed")
 end)
 
+ShiftLock.Init(screen)
 Effects.Init(screen)
 CombatController.Init()
 HUD.Init(screen)
 InventoryUI.Init(screen)
 ShopUI.Init(screen)
+AdminUI.Init(screen)
 MobileControls.Init(screen)
 
 -- ขอข้อมูลรอบแรก (เผื่อ Server ส่งมาก่อน Client โหลดเสร็จ)

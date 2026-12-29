@@ -31,7 +31,7 @@ export type Data = {
 }
 
 local store: DataStore? = nil
-do
+if not (IS_STUDIO and game.GameId == 0) then
 	local ok, result = pcall(function()
 		return DataStoreService:GetDataStore(Config.DataStoreName)
 	end)

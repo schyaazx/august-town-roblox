@@ -24,8 +24,22 @@ local CityDirectory = {}
 
 CityDirectory.Mock = RunService:IsStudio()
 
-local cityMap = MemoryStoreService:GetHashMap("SaimaiCities_v1")
-local accessStore = DataStoreService:GetDataStore("SaimaiCityAccess_v1")
+local cityMapCache: MemoryStoreHashMap? = nil
+local accessStoreCache: DataStore? = nil
+
+local function getCityMap(): MemoryStoreHashMap
+	if not cityMapCache then
+		cityMapCache = MemoryStoreService:GetHashMap("SaimaiCities_v1")
+	end
+	return cityMapCache :: MemoryStoreHashMap
+end
+
+local function getAccessStore(): DataStore
+	if not accessStoreCache then
+		accessStoreCache = DataStoreService:GetDataStore("SaimaiCityAccess_v1")
+	end
+	return accessStoreCache :: DataStore
+end
 
 local accessCache: { [number]: string } = {}
 
@@ -96,7 +110,7 @@ function CityDirectory.ReportPresence(cityId: number, userIds: { number }, maxPl
 	end
 	local t = os.time()
 	local ok, err = pcall(function()
-		cityMap:UpdateAsync(key(cityId), function(old)
+		getCityMap():UpdateAsync(key(cityId), function(old)
 			local entry = old or {}
 			entry.players = #userIds
 			entry.max = maxPlayers
@@ -158,7 +172,7 @@ function CityDirectory.GetStatus(cityId: number): CityStatus?
 	end
 
 	local ok, entry = pcall(function()
-		return cityMap:GetAsync(key(cityId))
+		return getCityMap():GetAsync(key(cityId))
 	end)
 	if not ok then
 		warn("[CityDirectory] GetStatus failed:", entry)
@@ -205,7 +219,7 @@ function CityDirectory.TryClaim(cityId: number, userId: number): boolean
 
 	local claimed = false
 	local ok, err = pcall(function()
-		cityMap:UpdateAsync(key(cityId), function(old)
+		getCityMap():UpdateAsync(key(cityId), function(old)
 			local entry = old or { players = 0, max = cfg.MaxPlayers, heartbeat = 0, pending = {} }
 			local pendingCount = cleanPending(entry, t)
 			if entry.pending[uid] then
@@ -239,7 +253,7 @@ function CityDirectory.ReleaseClaim(cityId: number, userId: number)
 		return
 	end
 	pcall(function()
-		cityMap:UpdateAsync(key(cityId), function(old)
+		getCityMap():UpdateAsync(key(cityId), function(old)
 			if not old or not old.pending or not old.pending[uid] then
 				return nil
 			end
@@ -261,7 +275,7 @@ function CityDirectory.GetAccessCode(cityId: number): string?
 	local storeKey = string.format("city_%d_place_%d", cityId, cfg.PlaceId)
 
 	local ok, existing = pcall(function()
-		return accessStore:GetAsync(storeKey)
+		return getAccessStore():GetAsync(storeKey)
 	end)
 	if ok and type(existing) == "string" then
 		accessCache[cityId] = existing
@@ -277,7 +291,7 @@ function CityDirectory.GetAccessCode(cityId: number): string?
 	end
 
 	local okSave, final = pcall(function()
-		return accessStore:UpdateAsync(storeKey, function(old)
+		return getAccessStore():UpdateAsync(storeKey, function(old)
 			if type(old) == "string" then
 				return old -- มี Lobby อื่นสร้างไว้ก่อนแล้ว ใช้ของเดิม
 			end

@@ -99,6 +99,21 @@ function MapBuilder.Build()
 	if Workspace:FindFirstChild("Map") then
 		return -- ใช้แมพของผู้สร้าง
 	end
+
+	-- ลบ SpawnLocation / ลายตารางเริ่มต้นของเทมเพลต Baseplate ไม่ให้ขวางสี่แยกถนน
+	local defaultSpawn = Workspace:FindFirstChild("SpawnLocation")
+	if defaultSpawn and defaultSpawn:IsA("SpawnLocation") then
+		defaultSpawn:Destroy()
+	end
+	local bp = Workspace:FindFirstChild("Baseplate")
+	if bp then
+		for _, child in bp:GetChildren() do
+			if child:IsA("Texture") then
+				child:Destroy()
+			end
+		end
+	end
+
 	local map = Instance.new("Folder")
 	map.Name = "Map"
 	map.Parent = Workspace
@@ -144,7 +159,7 @@ function MapBuilder.Build()
 	part({ Name = "ArenaFloor", Size = Vector3.new(40, 0.4, 40), Position = Vector3.new(50, 0.2, 50), Color = Color3.fromRGB(120, 60, 60), Material = Enum.Material.Concrete }, arena)
 	sign("ลานซ้อมตี", Color3.fromRGB(255, 200, 60), CFrame.new(50, 6, 29.6), arena)
 	for i = -1, 1 do
-		dummy(Vector3.new(50 + i * 10, 0.4, 58), arena)
+		task.spawn(dummy, Vector3.new(50 + i * 10, 0.4, 58), arena)
 	end
 
 	-- ตึกประกอบฉาก

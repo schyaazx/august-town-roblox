@@ -4,6 +4,9 @@
 ]]
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
 
 local State = {}
 
@@ -15,10 +18,13 @@ export type CombatState = {
 	dodgeUntil: number,
 	lastDodge: number,
 	staggerUntil: number,
+	execUntil: number,
 	busyUntil: number,
 	busyToken: number,
 	ram: boolean,
 	ramEnd: number,
+	sprinting: boolean,
+	crouching: boolean,
 	equipped: string?,
 }
 
@@ -35,10 +41,13 @@ function State.get(key: Instance): CombatState
 			dodgeUntil = 0,
 			lastDodge = 0,
 			staggerUntil = 0,
+			execUntil = 0,
 			busyUntil = 0,
 			busyToken = 0,
 			ram = false,
 			ramEnd = 0,
+			sprinting = false,
+			crouching = false,
 			equipped = nil,
 		}
 		states[key] = s
@@ -62,13 +71,16 @@ function State.resetCombat(key: Instance)
 	s.windToken += 1
 	s.dodgeUntil = 0
 	s.staggerUntil = 0
+	s.execUntil = 0
 	s.busyUntil = 0
 	s.busyToken += 1
 	s.ram = false
+	s.sprinting = false
+	s.crouching = false
 	s.equipped = nil
 end
 
--- คำนวณความเร็วเดินจากสถานะตอนนี้
+-- คำนวณความเร็วเดิน/วิ่ง/ย่องแบบ FiveM จากสถานะตอนนี้
 function State.refreshSpeed(player: Player)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -76,22 +88,25 @@ function State.refreshSpeed(player: Player)
 		return
 	end
 	local s = State.get(player)
+	local M = Config.Movement
 	local now = os.clock()
-	local speed, canJump = 16, true
-	if char:GetAttribute("Downed") then
-		speed, canJump = 0, false
-	elseif s.staggerUntil > now then
+	local speed, canJump = M.WalkSpeed, true
+	if char:GetAttribute("Downed") or s.execUntil > now or s.staggerUntil > now then
 		speed, canJump = 0, false
 	elseif s.busyUntil > now then
 		speed, canJump = 7, false
+	elseif s.crouching then
+		speed, canJump = M.CrouchSpeed, false
 	elseif s.ram then
-		speed = 9
+		speed = 10.5
 	elseif s.winding then
-		speed = 10
+		speed = 11.5
+	elseif s.sprinting then
+		speed = M.RunSpeed
 	end
 	hum.UseJumpPower = true
 	hum.WalkSpeed = speed
-	hum.JumpPower = if canJump then 45 else 0
+	hum.JumpPower = if canJump then M.JumpPower else 0
 end
 
 Players.PlayerRemoving:Connect(function(player)

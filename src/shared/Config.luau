@@ -69,24 +69,40 @@ Config.Downed = {
 	RespawnHealth = 100,
 }
 
+-- การเคลื่อนไหวสไตล์ FiveM
+Config.Movement = {
+	WalkSpeed = 14, -- เดินปกติแบบ FiveM
+	RunSpeed = 23, -- วิ่งสปรินต์ (กด LeftShift / ปุ่มวิ่ง)
+	CrouchSpeed = 8.5, -- ย่อง / ย่อเดิน (กด LeftCtrl หรือ V / ปุ่มย่อ)
+	JumpPower = 48,
+}
+
 -- ระบบต่อสู้ทั่วไป
 Config.Combat = {
 	LockRange = 30, -- ระยะล็อคเป้า
 	DodgeDuration = 0.35, -- ช่วงอมตะตอนหลบ
 	DodgeCooldown = 1.1,
 	DodgeSpeed = 42,
-	RamCancelWindow = 0.5, -- ออกจากท่ารำแล้วตีภายในกี่วิ จะได้ windup เร็วขึ้น
-	RamWindupMultiplier = 0.7,
+	RamCancelWindow = 0.6, -- ออกจากท่ารำแล้วตีภายในกี่วิ จะง้างไวขึ้น + โอกาสติดหัว/ติดอีโมสูงขึ้น
+	RamWindupMultiplier = 0.68,
 	HitAngleDot = 0.25, -- ต้องหันไปทางเป้าแค่ไหน (0 = 90 องศา)
 }
 
 --[[
 	ใส่ Animation ID ของคุณเองได้ (rbxassetid://xxxx)
-	ถ้าเว้นว่าง ระบบจะใช้ท่าทางแบบ Procedural ที่สร้างจากโค้ดให้อัตโนมัติ (ต้องเป็นตัวละคร R15)
+	ถ้าเว้นว่าง ระบบจะใช้อนิเมชัน FiveM แบบ Full-Body Procedural (15 ข้อต่อ R15) ให้อัตโนมัติ
 ]]
 Config.Animations = {
+	Idle = "",
+	Walk = "",
+	Run = "",
+	Jump = "",
+	CrouchIdle = "",
+	CrouchWalk = "",
 	BatSwing = "",
 	KnifeStab = "",
+	KnifeEmoteAttacker = "",
+	KnifeEmoteVictim = "",
 	Punch = "",
 	Ram = "",
 	HandsUp = "",
@@ -99,6 +115,7 @@ Config.Sounds = {
 	Swing = "rbxasset://sounds/swordlunge.wav",
 	Hit = "rbxasset://sounds/swordslash.wav",
 	Crit = "rbxasset://sounds/swordslash.wav",
+	Headshot = "rbxasset://sounds/metal.ogg",
 	Equip = "rbxasset://sounds/unsheath.wav",
 	Downed = "rbxasset://sounds/uuhhh.mp3",
 	Notify = "rbxasset://sounds/electronicpingshort.wav",

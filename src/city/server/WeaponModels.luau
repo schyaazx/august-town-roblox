@@ -30,6 +30,32 @@ local function weld(a: BasePart, b: BasePart, c0: CFrame)
 	w.Parent = b
 end
 
+local function addTrail(part: BasePart, p0: Vector3, p1: Vector3, color: Color3, lifetime: number)
+	local a0 = Instance.new("Attachment")
+	a0.Name = "TrailA0"
+	a0.Position = p0
+	a0.Parent = part
+	local a1 = Instance.new("Attachment")
+	a1.Name = "TrailA1"
+	a1.Position = p1
+	a1.Parent = part
+	local trail = Instance.new("Trail")
+	trail.Name = "SwingTrail"
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Color = ColorSequence.new(color)
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.Lifetime = lifetime
+	trail.MinLength = 0.15
+	trail.FaceCamera = true
+	trail.LightEmission = 0.4
+	trail.Enabled = false
+	trail.Parent = part
+end
+
 local builders: { [string]: () -> Model } = {
 	Bat = function()
 		local model = Instance.new("Model")
@@ -41,6 +67,7 @@ local builders: { [string]: () -> Model } = {
 		body.Shape = Enum.PartType.Cylinder
 		body.Parent = model
 		weld(handle, body, CFrame.new(1.8, 0, 0))
+		addTrail(body, Vector3.new(0.3, 0, 0), Vector3.new(1.3, 0, 0), Color3.fromRGB(255, 220, 170), 0.14)
 		model.PrimaryPart = handle
 		return model
 	end,
@@ -48,12 +75,13 @@ local builders: { [string]: () -> Model } = {
 		local model = Instance.new("Model")
 		local handle = makePart("Handle", Vector3.new(0.22, 0.6, 0.3), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic)
 		handle.Parent = model
-		local blade = makePart("Blade", Vector3.new(0.06, 1.0, 0.32), Color3.fromRGB(200, 205, 215), Enum.Material.Metal)
+		local blade = makePart("Blade", Vector3.new(0.06, 1.05, 0.32), Color3.fromRGB(210, 215, 225), Enum.Material.Metal)
 		blade.Parent = model
-		weld(handle, blade, CFrame.new(0, 0.8, 0))
+		weld(handle, blade, CFrame.new(0, 0.82, 0))
 		local guard = makePart("Guard", Vector3.new(0.3, 0.08, 0.5), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
 		guard.Parent = model
 		weld(handle, guard, CFrame.new(0, 0.32, 0))
+		addTrail(blade, Vector3.new(0, -0.2, 0), Vector3.new(0, 0.52, 0), Color3.fromRGB(255, 70, 100), 0.11)
 		model.PrimaryPart = handle
 		return model
 	end,

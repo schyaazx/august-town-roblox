@@ -109,8 +109,13 @@ function Health.SetDowned(player: Player, attacker: Player?)
 	s.windToken += 1
 	s.busyToken += 1
 	s.busyUntil = 0
+	s.execUntil = 0
 	s.ram = false
+	s.sprinting = false
+	s.crouching = false
 	char:SetAttribute("Ram", nil)
+	char:SetAttribute("Sprinting", nil)
+	char:SetAttribute("Crouching", nil)
 
 	for _, callback in Health.OnDowned do
 		task.spawn(callback, player, attacker)
@@ -147,6 +152,53 @@ end
 
 -- ======================== ดาเมจ / ฮีล ========================
 
+local function knockDownDummy(char: Model, hum: Humanoid)
+	if Health.IsDowned(char) then
+		return
+	end
+	local spawnCf = char:GetAttribute("SpawnCF") :: CFrame?
+	local ds = State.get(char)
+	ds.winding = nil
+	ds.windToken += 1
+	ds.execUntil = 0
+	char:SetAttribute("Downed", true)
+	Ragdoll.Enable(char)
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		playSound(root, Config.Sounds.Downed, 0.9)
+	end
+	task.delay(1.7, function()
+		if not char.Parent then
+			return
+		end
+		Ragdoll.Disable(char)
+		char:SetAttribute("Downed", nil)
+		hum.Health = hum.MaxHealth
+		if root then
+			root.AssemblyLinearVelocity = Vector3.zero
+			root.AssemblyAngularVelocity = Vector3.zero
+		end
+		if typeof(spawnCf) == "CFrame" then
+			char:PivotTo(spawnCf)
+		end
+	end)
+end
+
+-- ล้มทันทีในทีเดียว (ทะลุเกราะ) ใช้กับ "ไม้ตีหัวติด 100" และ "ปากฉลามแทงติดอีโม"
+function Health.InstaDown(char: Model, attacker: Player?): (number, boolean)
+	local hum = getHumanoid(char)
+	if not hum or hum.Health <= 0 or Health.IsDowned(char) then
+		return 0, false
+	end
+	local player = Players:GetPlayerFromCharacter(char)
+	if player then
+		Health.SetDowned(player, attacker)
+	else
+		knockDownDummy(char, hum)
+	end
+	return 100, true
+end
+
 -- คืนค่า (ดาเมจที่โดนจริง, ล้มไหม)
 function Health.Damage(char: Model, amount: number, attacker: Player?): (number, boolean)
 	local hum = getHumanoid(char)
@@ -169,8 +221,7 @@ function Health.Damage(char: Model, amount: number, attacker: Player?): (number,
 		if player then
 			Health.SetDowned(player, attacker)
 		else
-			-- หุ่นซ้อม: รีเซ็ตเลือด
-			hum.Health = hum.MaxHealth
+			knockDownDummy(char, hum)
 		end
 		return amount, true
 	end

@@ -1,16 +1,17 @@
 --[[
-	CombatController — ควบคุมการต่อสู้ฝั่ง Client (PC + มือถือ)
+	CombatController — ควบคุมการต่อสู้และการเคลื่อนไหวแบบ FiveM ฝั่ง Client (PC + มือถือ)
 
 	PC:
-	  คลิกซ้าย   = ตี / แทง
-	  คลิกขวาค้าง = ล็อคเป้า (หันหาเป้าตลอด)
-	  C          = หลบ
-	  Z          = รำ (เปิด/ปิด)
-	  X          = ท่าทาง
-	  1-5        = ถืออาวุธ / ใช้ของ ในช่องลัด
-	  I / B      = กระเป๋า
-	  H          = ไปโรงพยาบาล (ตอนล้มครบเวลา)
-	มือถือ: ใช้ปุ่มบนจอ (MobileControls เรียกฟังก์ชันในนี้)
+	  คลิกซ้าย         = ตี / แทง (ส่งตำแหน่งเล็งเมาส์เพื่อเช็คตีเข้าหัวติด 100)
+	  คลิกขวาค้าง       = ล็อคเป้า (หันหาเป้าตลอด)
+	  LeftShift ค้าง   = วิ่งสปรินต์ FiveM
+	  LeftCtrl หรือ V  = ย่อตัว / ย่อง Stealth FiveM (กดสลับ)
+	  C                = พุ่งหลบ (อมตะชั่วคราว)
+	  Z                = รำ FiveM (ออกรำแล้วตีทันที = ง้างไว + โอกาสติดหัว/ติดอีโมพุ่ง!)
+	  X                = เมนูท่าทาง
+	  1-5              = ถืออาวุธ / ใช้ของ ในช่องลัด
+	  I / B            = กระเป๋า
+	  H                = ไปโรงพยาบาล (ตอนล้มครบเวลา)
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -30,6 +31,7 @@ local Remotes = {
 	Attack = Net.Event("Attack"),
 	Dodge = Net.Event("Dodge"),
 	Ram = Net.Event("Ram"),
+	MoveState = Net.Event("MoveState"),
 	Emote = Net.Event("Emote"),
 	InvAction = Net.Event("InvAction"),
 	RequestRespawn = Net.Event("RequestRespawn"),
@@ -42,8 +44,9 @@ local C = Config.Combat
 
 local lastAttack = 0
 local lastDodge = 0
-local lockHeld = false -- PC: คลิกขวาค้าง / มือถือ: กดสลับ
+local lockHeld = false
 local marker: BillboardGui? = nil
+local crouchCameraY = 0
 
 local function getChar(): (Model?, Humanoid?, BasePart?)
 	local char = LocalPlayer.Character
@@ -62,6 +65,32 @@ local function canAct(): boolean
 		return false
 	end
 	return true
+end
+
+-- หาตำแหน่ง 3D ที่ผู้เล่นกำลังเล็งเมาส์/กล้องอยู่ (ใช้เช็คไม้ตีเข้าหัวติด 100)
+local function getAimPoint(lockedTarget: Model?): Vector3?
+	local cam = Workspace.CurrentCamera
+	local char = LocalPlayer.Character
+	if not cam or not char then
+		return nil
+	end
+	local mousePos = UserInputService:GetMouseLocation()
+	local unitRay = cam:ViewportPointToRay(mousePos.X, mousePos.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { char }
+	local hit = Workspace:Raycast(unitRay.Origin, unitRay.Direction * 45, params)
+	if hit then
+		return hit.Position
+	end
+	-- ถ้าล็อคเป้าอยู่และกล้องเชิดขึ้นระดับหัว ให้ช่วยเล็งจุดหัวของเป้าที่ล็อค
+	if lockedTarget and cam.CFrame.LookVector.Y > -0.18 then
+		local head = lockedTarget:FindFirstChild("Head") :: BasePart?
+		if head then
+			return head.Position
+		end
+	end
+	return unitRay.Origin + unitRay.Direction * 14
 end
 
 -- ======================== ล็อคเป้า ========================
@@ -110,7 +139,6 @@ local function findLockTarget(): Model?
 			local dist = offset.Magnitude
 			if dist <= C.LockRange and dist > 0.1 then
 				local dot = camLook:Dot(offset.Unit)
-				-- ให้คะแนนตามทิศกล้อง + ระยะใกล้
 				local score = dot * 2 - dist / C.LockRange
 				if dot > 0.2 and score > bestScore then
 					best, bestScore = char, score
@@ -173,14 +201,45 @@ function CombatController.ToggleLock()
 	CombatController.SetLock(not lockHeld)
 end
 
--- ======================== ตี ========================
+-- ======================== ตี + ก้าวส่งตัวแบบ FiveM ========================
+
+local function stepLunge(root: BasePart, speed: number)
+	if speed <= 0 then
+		return
+	end
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	if flat.Magnitude < 0.1 then
+		return
+	end
+	local dir = flat.Unit
+	local att = Instance.new("Attachment")
+	att.Name = "LungeAtt"
+	att.Parent = root
+	local lv = Instance.new("LinearVelocity")
+	lv.Attachment0 = att
+	lv.RelativeTo = Enum.ActuatorRelativeTo.World
+	lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	lv.PrimaryTangentAxis = Vector3.xAxis
+	lv.SecondaryTangentAxis = Vector3.zAxis
+	lv.PlaneVelocity = Vector2.new(dir.X, dir.Z) * speed
+	lv.MaxForce = 6e5
+	lv.Parent = root
+	task.delay(0.11, function()
+		lv:Destroy()
+		att:Destroy()
+	end)
+end
 
 function CombatController.Attack()
 	if not canAct() then
 		return
 	end
-	local char = LocalPlayer.Character :: Model
-	local weaponId = char:GetAttribute("Equipped") or "Fists"
+	local char, hum, root = getChar()
+	if not char or not hum or not root or hum.WalkSpeed <= 0.5 then
+		return
+	end
+	local weaponId = (char:GetAttribute("Equipped") :: string?) or "Fists"
 	local def = WeaponDefs[weaponId] or WeaponDefs.Fists
 	local t = os.clock()
 	if t - lastAttack < def.Cooldown then
@@ -188,7 +247,45 @@ function CombatController.Attack()
 	end
 	lastAttack = t
 	local target = if validTarget(ClientState.locked) then ClientState.locked else nil
-	Remotes.Attack:FireServer(target)
+	local aimPoint = getAimPoint(target)
+	Remotes.Attack:FireServer(target, aimPoint)
+
+	-- ก้าวพุ่งเข้าหาเป้าสั้น ๆ จังหวะออกอาวุธแบบ FiveM
+	if def.LungeSpeed and (target ~= nil or hum.MoveDirection.Magnitude > 0.15) then
+		task.delay(math.max(0.02, def.Windup * 0.55), function()
+			if root.Parent and canAct() and hum.WalkSpeed > 0.5 then
+				stepLunge(root, def.LungeSpeed)
+			end
+		end)
+	end
+end
+
+-- ======================== วิ่งสปรินต์ / ย่อตัว FiveM ========================
+
+function CombatController.SetSprint(on: boolean)
+	if on and not canAct() then
+		return
+	end
+	Remotes.MoveState:FireServer("Sprint", on)
+end
+
+function CombatController.ToggleSprint()
+	local char = LocalPlayer.Character
+	local cur = char ~= nil and char:GetAttribute("Sprinting") == true
+	CombatController.SetSprint(not cur)
+end
+
+function CombatController.ToggleCrouch()
+	if not canAct() then
+		return
+	end
+	local char = LocalPlayer.Character :: Model
+	local cur = char:GetAttribute("Crouching") == true
+	Remotes.MoveState:FireServer("Crouch", not cur)
+end
+
+function CombatController.GetBaseCameraY(): number
+	return crouchCameraY
 end
 
 -- ======================== หลบ ========================
@@ -206,14 +303,14 @@ function CombatController.Dodge()
 		return
 	end
 	if hum.WalkSpeed <= 0.5 then
-		return -- โดนชะงัก / ใช้ของอยู่
+		return
 	end
 	lastDodge = t
 	Remotes.Dodge:FireServer()
 
 	local dir = hum.MoveDirection
 	if dir.Magnitude < 0.1 then
-		dir = -root.CFrame.LookVector -- ไม่กดทิศ = ถอยหลัง
+		dir = -root.CFrame.LookVector
 	end
 	dir = Vector3.new(dir.X, 0, dir.Z).Unit
 
@@ -294,6 +391,7 @@ function CombatController.Init()
 	end
 	LocalPlayer.CharacterAdded:Connect(function(char)
 		lockHeld = false
+		crouchCameraY = 0
 		ClientState.locked = nil
 		setMarker(nil)
 		task.spawn(hookCharacter, char)
@@ -319,6 +417,10 @@ function CombatController.Init()
 			if ClientState.openPanel == nil or ClientState.openPanel == "emote" then
 				CombatController.Attack()
 			end
+		elseif input.KeyCode == Enum.KeyCode.LeftShift then
+			CombatController.SetSprint(true)
+		elseif input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.V then
+			CombatController.ToggleCrouch()
 		elseif input.KeyCode == Enum.KeyCode.C then
 			CombatController.Dodge()
 		elseif input.KeyCode == Enum.KeyCode.Z then
@@ -341,11 +443,21 @@ function CombatController.Init()
 	UserInputService.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton2 and not UserInputService.TouchEnabled then
 			CombatController.SetLock(false)
+		elseif input.KeyCode == Enum.KeyCode.LeftShift and not UserInputService.TouchEnabled then
+			CombatController.SetSprint(false)
 		end
 	end)
 
-	-- หันหาเป้าทุกเฟรมตอนล็อค
-	RunService.RenderStepped:Connect(function()
+	-- หันหาเป้าทุกเฟรมตอนล็อค + ลดระดับกล้องตอนย่อตัวแบบสมูท
+	RunService.RenderStepped:Connect(function(dt)
+		local char, hum, root = getChar()
+		if char and hum then
+			local targetY = if char:GetAttribute("Crouching") == true then -0.95 else 0
+			crouchCameraY += (targetY - crouchCameraY) * math.min(1, dt * 14)
+			local cur = hum.CameraOffset
+			hum.CameraOffset = Vector3.new(cur.X, crouchCameraY, cur.Z)
+		end
+
 		if not lockHeld then
 			return
 		end
@@ -354,7 +466,6 @@ function CombatController.Init()
 			CombatController.SetLock(false)
 			return
 		end
-		local _, hum, root = getChar()
 		local tRoot = (target :: Model):FindFirstChild("HumanoidRootPart") :: BasePart?
 		if not hum or not root or not tRoot or root.Anchored then
 			return

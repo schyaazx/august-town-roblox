@@ -18,9 +18,10 @@ return {
 
 	-- Client -> Server
 	InvAction = Net.Event("InvAction"), -- (action, a, b)
-	Attack = Net.Event("Attack"), -- (targetHint: Model?)
+	Attack = Net.Event("Attack"), -- (targetHint: Model?, aimPoint: Vector3?)
 	Dodge = Net.Event("Dodge"),
 	Ram = Net.Event("Ram"), -- (active: boolean)
+	MoveState = Net.Event("MoveState"), -- (mode: "Sprint" | "Crouch", active: boolean)
 	Emote = Net.Event("Emote"), -- (name)
 	RequestRespawn = Net.Event("RequestRespawn"),
 	BackToLobby = Net.Event("BackToLobby"),

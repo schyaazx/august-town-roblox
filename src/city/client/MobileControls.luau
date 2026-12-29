@@ -1,7 +1,7 @@
 --[[
 	MobileControls — ปุ่มกดบนหน้าจอสำหรับผู้เล่นมือถือ / แท็บเล็ต
 	แสดงอัตโนมัติเมื่ออุปกรณ์มี TouchEnabled
-	วางเหนือปุ่มกระโดดของ Roblox ไม่ทับคันโยกเดินและปุ่มกระโดด
+	มีครบทั้ง: ตี, หลบ, ล็อคเป้า, รำ FiveM, วิ่งสปรินต์, ย่อตัว Stealth
 ]]
 
 local Players = game:GetService("Players")
@@ -35,7 +35,7 @@ local function makeCircleBtn(
 		Font = UI.Font,
 		Text = text,
 		TextColor3 = T.Text,
-		TextSize = if sizePx >= 72 then 16 else 13,
+		TextSize = if sizePx >= 72 then 15 else 12,
 		AutoButtonColor = true,
 		Parent = parent,
 	}, {
@@ -54,8 +54,8 @@ function MobileControls.Init(screen: ScreenGui)
 	local holder = UI.new("Frame", {
 		Name = "MobileControls",
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -18, 1, -128),
-		Size = UDim2.fromOffset(210, 190),
+		Position = UDim2.new(1, -18, 1, -126),
+		Size = UDim2.fromOffset(230, 210),
 		BackgroundTransparency = 1,
 		Parent = screen,
 	})
@@ -73,43 +73,34 @@ function MobileControls.Init(screen: ScreenGui)
 		CombatController.Attack()
 	end)
 
-	-- ปุ่มหลบ (ซ้ายของปุ่มตี)
-	local dodgeBtn = makeCircleBtn(
-		holder,
-		UDim2.new(1, -90, 1, -6),
-		60,
-		"💨\nหลบ",
-		T.Panel,
-		T.Blue
-	)
+	-- ปุ่มหลบ
+	local dodgeBtn = makeCircleBtn(holder, UDim2.new(1, -88, 1, -4), 56, "💨\nหลบ", T.Panel, T.Blue)
 	dodgeBtn.Activated:Connect(function()
 		CombatController.Dodge()
 	end)
 
-	-- ปุ่มล็อคเป้า (เหนือปุ่มตี)
-	local lockBtn, lockStroke = makeCircleBtn(
-		holder,
-		UDim2.new(1, -6, 1, -90),
-		60,
-		"🎯\nล็อค",
-		T.Panel,
-		T.Stroke
-	)
+	-- ปุ่มล็อคเป้า
+	local lockBtn, lockStroke = makeCircleBtn(holder, UDim2.new(1, -4, 1, -88), 56, "🎯\nล็อค", T.Panel, T.Stroke)
 	lockBtn.Activated:Connect(function()
 		CombatController.ToggleLock()
 	end)
 
-	-- ปุ่มรำ FiveM (เฉียงซ้ายบน)
-	local ramBtn, ramStroke = makeCircleBtn(
-		holder,
-		UDim2.new(1, -82, 1, -80),
-		56,
-		"🕺\nรำ",
-		T.Panel,
-		T.Stroke
-	)
+	-- ปุ่มรำ FiveM
+	local ramBtn, ramStroke = makeCircleBtn(holder, UDim2.new(1, -74, 1, -74), 54, "🕺\nรำ", T.Panel, T.Stroke)
 	ramBtn.Activated:Connect(function()
 		CombatController.ToggleRam()
+	end)
+
+	-- ปุ่มวิ่งสปรินต์ FiveM
+	local runBtn, runStroke = makeCircleBtn(holder, UDim2.new(1, -152, 1, -4), 52, "🏃\nวิ่ง", T.Panel, T.Stroke)
+	runBtn.Activated:Connect(function()
+		CombatController.ToggleSprint()
+	end)
+
+	-- ปุ่มย่อตัว / ย่อง Stealth FiveM
+	local crouchBtn, crouchStroke = makeCircleBtn(holder, UDim2.new(1, -142, 1, -66), 52, "🧎\nย่อ", T.Panel, T.Stroke)
+	crouchBtn.Activated:Connect(function()
+		CombatController.ToggleCrouch()
 	end)
 
 	RunService.RenderStepped:Connect(function()
@@ -123,6 +114,15 @@ function MobileControls.Init(screen: ScreenGui)
 		local ramOn = char ~= nil and char:GetAttribute("Ram") == true
 		ramBtn.BackgroundColor3 = if ramOn then T.Accent2 else T.Panel
 		ramStroke.Color = if ramOn then Color3.new(1, 1, 1) else T.Stroke
+
+		local runOn = char ~= nil and char:GetAttribute("Sprinting") == true
+		runBtn.BackgroundColor3 = if runOn then T.Green else T.Panel
+		runStroke.Color = if runOn then Color3.new(1, 1, 1) else T.Stroke
+
+		local crouchOn = char ~= nil and char:GetAttribute("Crouching") == true
+		crouchBtn.BackgroundColor3 = if crouchOn then T.Yellow else T.Panel
+		crouchBtn.TextColor3 = if crouchOn then T.Bg else T.Text
+		crouchStroke.Color = if crouchOn then Color3.new(1, 1, 1) else T.Stroke
 	end)
 end
 

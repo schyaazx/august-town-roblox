@@ -12,7 +12,7 @@ local ItemDefs = {
 		Icon = "🏏",
 		Stack = 1,
 		Price = 1500,
-		Description = "ตีช้า ระยะไกล มีโอกาสคริ ตีล้ม",
+		Description = "ระยะไกล ตีโดนหัวติดคริ 100 สลบทันที!",
 	},
 	Knife = {
 		Name = "ปากฉลาม",
@@ -20,7 +20,7 @@ local ItemDefs = {
 		Icon = "🔪",
 		Stack = 1,
 		Price = 2000,
-		Description = "แทงเร็ว ระยะสั้น สวนไม้ได้ถ้าจังหวะดี",
+		Description = "แทงไว สวนไม้/เข้าหลัง/รำประชิด = ติดอีโมทีเดียวสลบ!",
 	},
 	Bandage = {
 		Name = "ผ้าพันแผล",

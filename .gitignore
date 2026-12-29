@@ -6,3 +6,7 @@
 /*.rbxl.lock
 
 sourcemap.json
+
+.spannercg/
+*.rbxl
+*.zip

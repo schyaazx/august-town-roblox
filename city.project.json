@@ -1,5 +1,5 @@
 {
-  "name": "my-roblox-game",
+  "name": "SaimaiCity",
   "tree": {
     "$className": "DataModel",
 
@@ -10,16 +10,26 @@
     },
 
     "ServerScriptService": {
+      "ServerShared": {
+        "$path": "src/serverShared"
+      },
       "Server": {
-        "$path": "src/server"
+        "$path": "src/city/server"
       }
     },
 
     "StarterPlayer": {
+      "$properties": {
+        "CharacterWalkSpeed": 16,
+        "CharacterJumpPower": 45
+      },
       "StarterPlayerScripts": {
         "Client": {
-          "$path": "src/client"
+          "$path": "src/city/client"
         }
+      },
+      "StarterCharacterScripts": {
+        "$path": "src/city/character"
       }
     },
 
@@ -27,40 +37,27 @@
       "$properties": {
         "FilteringEnabled": true
       },
+      "$ignoreUnknownInstances": true,
       "Baseplate": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Color": [
-            0.38823,
-            0.37254,
-            0.38823
-          ],
+          "Color": [0.30, 0.32, 0.30],
+          "Material": "Asphalt",
           "Locked": true,
-          "Position": [
-            0,
-            -10,
-            0
-          ],
-          "Size": [
-            512,
-            20,
-            512
-          ]
+          "Position": [0, -10, 0],
+          "Size": [1024, 20, 1024]
         }
       }
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [
-          0,
-          0,
-          0
-        ],
+        "Ambient": [0, 0, 0],
         "Brightness": 2,
+        "ClockTime": 14,
         "GlobalShadows": true,
         "Outlines": false,
-        "Technology": "Voxel"
+        "Technology": "Future"
       }
     },
     "SoundService": {

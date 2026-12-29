@@ -26,7 +26,7 @@ function Admin.IsAdmin(player: Player): boolean
 		return true
 	end
 	if game.CreatorType == Enum.CreatorType.Group and game.CreatorId ~= 0 then
-		local ok, rank = pcall(player.GetRankInGroup, player, game.CreatorId)
+		local ok, rank = pcall(player.GetRankInGroupAsync, player, game.CreatorId)
 		if ok and rank >= 250 then
 			return true
 		end

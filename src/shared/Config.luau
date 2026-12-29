@@ -10,7 +10,7 @@
 
 local Config = {}
 
-Config.GameName = "SAIMAI TOWN"
+Config.GameName = "AUGUST TOWN"
 Config.Version = "0.1.0"
 
 -- Lobby (Start Place ของ Experience)

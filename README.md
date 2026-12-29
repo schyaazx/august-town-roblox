@@ -1,6 +1,6 @@
-# SAIMAI TOWN — Roblox Roleplay & FiveM Combat System
+# AUGUST TOWN — Roblox Roleplay & FiveM Combat System
 
-โปรเจกต์ระบบพื้นฐานแนว **Saimai Town / FiveM** บน Roblox (รองรับทั้ง **PC และมือถือ**)
+โปรเจกต์ **AUGUST TOWN** ระบบพื้นฐานแนว FiveM บน Roblox (รองรับทั้ง **PC และมือถือ**)
 
 ## โครงสร้างโปรเจกต์
 - `lobby.project.json` — โปรเจกต์หน้าเลือกเซิร์ฟเวอร์ + ระบบคิว (`Lobby.rbxl`)

@@ -47,9 +47,12 @@ type ActiveAction = {
 	basePriority: boolean,
 }
 
+type AnimJoint = Motor6D | AnimationConstraint
+
 type CharRuntime = {
 	rig: RigName,
-	motors: { [string]: Motor6D },
+	motors: { [string]: AnimJoint },
+	current: { [string]: CFrame },
 	motorCount: number,
 	dirty: boolean,
 	locoName: string,
@@ -255,22 +258,58 @@ local function detectRig(char: Model, hum: Humanoid): RigName
 	return "R15"
 end
 
+local function partFromAttachment(att: Attachment?): BasePart?
+	if not att then
+		return nil
+	end
+	local parent = att.Parent
+	if parent and parent:IsA("BasePart") then
+		return parent
+	end
+	return att:FindFirstAncestorOfClass("BasePart")
+end
+
 local function scanMotors(char: Model, rt: CharRuntime)
 	table.clear(rt.motors)
 	local count = 0
 	local held = char:FindFirstChild("HeldWeapon")
-	for _, inst in char:GetDescendants() do
-		if inst:IsA("Motor6D") and inst.Part1 ~= nil then
+	local descendants = char:GetDescendants()
+
+	-- Pass 1: AnimationConstraint (Roblox Avatar Joint Upgrade สำหรับ R15)
+	for _, inst in descendants do
+		if inst:IsA("AnimationConstraint") then
 			if held and inst:IsDescendantOf(held) then
 				continue
 			end
-			local part1Name = inst.Part1.Name
-			if not rt.motors[part1Name] then
-				rt.motors[part1Name] = inst
-				count += 1
+			local part0 = partFromAttachment(inst.Attachment0)
+			local part1 = partFromAttachment(inst.Attachment1)
+			if part0 and part1 and part1:FindFirstAncestorOfClass("Accessory") == nil then
+				local part1Name = part1.Name
+				if not rt.motors[part1Name] then
+					rt.motors[part1Name] = inst
+					count += 1
+				end
 			end
 		end
 	end
+
+	-- Pass 2: Motor6D (R6 และ R15 แบบเก่า)
+	for _, inst in descendants do
+		if inst:IsA("Motor6D") and inst.Part0 ~= nil and inst.Part1 ~= nil then
+			if held and inst:IsDescendantOf(held) then
+				continue
+			end
+			local part1 = inst.Part1 :: BasePart
+			if part1:FindFirstAncestorOfClass("Accessory") == nil then
+				local part1Name = part1.Name
+				if not rt.motors[part1Name] then
+					rt.motors[part1Name] = inst
+					count += 1
+				end
+			end
+		end
+	end
+
 	rt.motorCount = count
 	rt.dirty = false
 end
@@ -282,6 +321,7 @@ local function getRuntime(char: Model, hum: Humanoid): CharRuntime
 		rt = {
 			rig = rig,
 			motors = {},
+			current = {},
 			motorCount = 0,
 			dirty = true,
 			locoName = "Idle",
@@ -295,6 +335,9 @@ local function getRuntime(char: Model, hum: Humanoid): CharRuntime
 		runtimes[char] = rt
 		scanMotors(char, rt)
 	else
+		if rt.rig ~= rig then
+			rt.dirty = true
+		end
 		rt.rig = rig
 		local expected = if rig == "R6" then 6 else 15
 		if rt.dirty or rt.motorCount < expected then
@@ -451,22 +494,16 @@ local function watchCharacter(char: Model)
 		return
 	end
 	trackedChars[char] = true
-	char.DescendantAdded:Connect(function(inst)
-		if inst:IsA("Motor6D") then
+	local function markDirtyIfJoint(inst: Instance)
+		if inst:IsA("AnimationConstraint") or inst:IsA("Motor6D") or inst:IsA("Attachment") or inst:IsA("BasePart") then
 			local rt = runtimes[char]
 			if rt then
 				rt.dirty = true
 			end
 		end
-	end)
-	char.DescendantRemoving:Connect(function(inst)
-		if inst:IsA("Motor6D") then
-			local rt = runtimes[char]
-			if rt then
-				rt.dirty = true
-			end
-		end
-	end)
+	end
+	char.DescendantAdded:Connect(markDirtyIfJoint)
+	char.DescendantRemoving:Connect(markDirtyIfJoint)
 	char.AncestryChanged:Connect(function(_, parent)
 		if not parent then
 			trackedChars[char] = nil
@@ -513,9 +550,10 @@ local function stepAll(dt: number)
 				rt.trailOn = false
 				setWeaponTrail(char, false)
 			end
-			for _, motor in rt.motors do
-				motor.Transform = ID
+			for _, joint in rt.motors do
+				joint.Transform = ID
 			end
+			table.clear(rt.current)
 			continue
 		end
 
@@ -636,9 +674,15 @@ local function stepAll(dt: number)
 			setWeaponTrail(char, wantTrail)
 		end
 
-		-- 5) ส่งค่าเข้า Motor6D.Transform เท่านั้น (ไม่แตะ C0 เด็ดขาด!)
-		for partName, motor in rt.motors do
-			motor.Transform = targetBuffer[partName] or ID
+		-- 5) Cross-fade สมูทแล้วส่งค่าเข้า Motor6D / AnimationConstraint.Transform เท่านั้น (ไม่แตะ C0 เด็ดขาด!)
+		local blendRate = if act then 32 else 18
+		local smoothAlpha = 1 - math.exp(-blendRate * clampedDt)
+		for partName, joint in rt.motors do
+			local goal = targetBuffer[partName] or ID
+			local prev = rt.current[partName] or ID
+			local nextCf = prev:Lerp(goal, smoothAlpha)
+			rt.current[partName] = nextCf
+			joint.Transform = nextCf
 		end
 	end
 end

@@ -97,6 +97,16 @@ local function dummy(pos: Vector3, parent: Instance, swingBat: boolean?, rigType
 	hum.WalkSpeed = 0
 	hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
 	hum.BreakJointsOnDeath = false
+	local defaultAnimate = model:FindFirstChild("Animate")
+	if defaultAnimate then
+		defaultAnimate:Destroy()
+	end
+	local animator = hum:FindFirstChildOfClass("Animator")
+	if animator then
+		for _, track in animator:GetPlayingAnimationTracks() do
+			track:Stop(0)
+		end
+	end
 	model.Parent = parent
 	CollectionService:AddTag(model, "Dummy")
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?

@@ -9,6 +9,7 @@
 - `src/serverShared/` — ทะเบียนเซิร์ฟและระบบจองที่นั่งแบบ Atomic (`CityDirectory.luau`)
 - `src/lobby/` — ระบบหน้าเลือกเซิร์ฟ + คิวข้ามเซิร์ฟ (`MemoryStoreService`)
 - `src/city/` — ระบบเมือง, ข้อมูลผู้เล่น (`DataStore`), เลือด/เกราะ/สลบ/ชุบ, กระเป๋า 15 ช่อง, ร้านค้า, ระบบตีไม้/ปากฉลาม/สวน/หลบ/รำ/ล็อคเป้า, GUI และปุ่มมือถือ
+- `src/city/animations/{R15,R6}/*.rbxmx` — ไฟล์อนิเมชัน Roblox `KeyframeSequence` รองรับทั้งตัวละคร R15 และ R6 (และคัดลอกเข้า `ServerStorage/AnimSaves` อัตโนมัติใน Studio)
 
 ## วิธีรันด้วย Rojo
 ```powershell

@@ -8,6 +8,7 @@
 	  3) โหมดทดสอบใน Roblox Studio
 ]]
 
+local GroupService = game:GetService("GroupService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -26,9 +27,13 @@ function Admin.IsAdmin(player: Player): boolean
 		return true
 	end
 	if game.CreatorType == Enum.CreatorType.Group and game.CreatorId ~= 0 then
-		local ok, rank = pcall(player.GetRankInGroupAsync, player, game.CreatorId)
-		if ok and rank >= 250 then
-			return true
+		local ok, groups = pcall(GroupService.GetGroupsAsync, GroupService, player.UserId)
+		if ok and type(groups) == "table" then
+			for _, group in groups do
+				if group.Id == game.CreatorId and (group.Rank or 0) >= 250 then
+					return true
+				end
+			end
 		end
 	end
 	local list = Config.Admins

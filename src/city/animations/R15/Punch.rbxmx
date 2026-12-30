@@ -1,0 +1,1801 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4">
+  <Item class="KeyframeSequence" referent="RBX0">
+    <Properties>
+      <string name="Name">Punch</string>
+      <bool name="Loop">false</bool>
+      <token name="Priority">3</token>
+      <float name="AuthoredHipHeight">2</float>
+    </Properties>
+    <Item class="Keyframe" referent="RBX1">
+      <Properties>
+        <string name="Name">Keyframe</string>
+        <float name="Time">0.000000</float>
+      </Properties>
+      <Item class="Pose" referent="RBX2">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0.000000</float>
+          <token name="EasingStyle">3</token>
+          <token name="EasingDirection">1</token>
+          <CoordinateFrame name="CFrame">
+            <X>0.000000</X>
+            <Y>0.000000</Y>
+            <Z>0.000000</Z>
+            <R00>1.000000</R00>
+            <R01>0.000000</R01>
+            <R02>0.000000</R02>
+            <R10>0.000000</R10>
+            <R11>1.000000</R11>
+            <R12>0.000000</R12>
+            <R20>0.000000</R20>
+            <R21>0.000000</R21>
+            <R22>1.000000</R22>
+          </CoordinateFrame>
+        </Properties>
+        <Item class="Pose" referent="RBX3">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <float name="Weight">0.000000</float>
+            <token name="EasingStyle">3</token>
+            <token name="EasingDirection">1</token>
+            <CoordinateFrame name="CFrame">
+              <X>0.000000</X>
+              <Y>0.000000</Y>
+              <Z>0.000000</Z>
+              <R00>1.000000</R00>
+              <R01>0.000000</R01>
+              <R02>0.000000</R02>
+              <R10>0.000000</R10>
+              <R11>1.000000</R11>
+              <R12>0.000000</R12>
+              <R20>0.000000</R20>
+              <R21>0.000000</R21>
+              <R22>1.000000</R22>
+            </CoordinateFrame>
+          </Properties>
+          <Item class="Pose" referent="RBX4">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <float name="Weight">1.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX5">
+              <Properties>
+                <string name="Name">Head</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="RBX6">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX7">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX8">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">1</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="RBX9">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX10">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX11">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">1</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX12">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX13">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX14">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX15">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX16">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX17">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="RBX18">
+      <Properties>
+        <string name="Name">Keyframe</string>
+        <float name="Time">0.090000</float>
+      </Properties>
+      <Item class="Pose" referent="RBX19">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0.000000</float>
+          <token name="EasingStyle">3</token>
+          <token name="EasingDirection">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0.000000</X>
+            <Y>0.000000</Y>
+            <Z>0.000000</Z>
+            <R00>1.000000</R00>
+            <R01>0.000000</R01>
+            <R02>0.000000</R02>
+            <R10>0.000000</R10>
+            <R11>1.000000</R11>
+            <R12>0.000000</R12>
+            <R20>0.000000</R20>
+            <R21>0.000000</R21>
+            <R22>1.000000</R22>
+          </CoordinateFrame>
+        </Properties>
+        <Item class="Pose" referent="RBX20">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <float name="Weight">0.000000</float>
+            <token name="EasingStyle">3</token>
+            <token name="EasingDirection">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0.000000</X>
+              <Y>0.000000</Y>
+              <Z>0.000000</Z>
+              <R00>1.000000</R00>
+              <R01>0.000000</R01>
+              <R02>0.000000</R02>
+              <R10>0.000000</R10>
+              <R11>1.000000</R11>
+              <R12>0.000000</R12>
+              <R20>0.000000</R20>
+              <R21>0.000000</R21>
+              <R22>1.000000</R22>
+            </CoordinateFrame>
+          </Properties>
+          <Item class="Pose" referent="RBX21">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <float name="Weight">1.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>0.882948</R00>
+                <R01>0.000000</R01>
+                <R02>-0.469472</R02>
+                <R10>0.065338</R10>
+                <R11>0.990268</R11>
+                <R12>0.122883</R12>
+                <R20>0.464903</R20>
+                <R21>-0.139173</R21>
+                <R22>0.874355</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX22">
+              <Properties>
+                <string name="Name">Head</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.898794</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.438371</R02>
+                  <R10>0.045822</R10>
+                  <R11>0.994522</R11>
+                  <R12>-0.093950</R12>
+                  <R20>-0.435970</R20>
+                  <R21>0.104528</R21>
+                  <R22>0.893870</R22>
+                </CoordinateFrame>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="RBX23">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.978148</R00>
+                  <R01>-0.207912</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.197736</R10>
+                  <R11>0.930274</R11>
+                  <R12>0.309017</R12>
+                  <R20>-0.064248</R20>
+                  <R21>-0.302264</R21>
+                  <R22>0.951057</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX24">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>-0.034899</R11>
+                    <R12>-0.999391</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.999391</R21>
+                    <R22>-0.034899</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX25">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">0</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="RBX26">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.984808</R00>
+                  <R01>0.173648</R01>
+                  <R02>0.000000</R02>
+                  <R10>-0.065050</R10>
+                  <R11>0.368915</R11>
+                  <R12>-0.927184</R12>
+                  <R20>-0.161004</R20>
+                  <R21>0.913098</R21>
+                  <R22>0.374607</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX27">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>0.069756</R11>
+                    <R12>-0.997564</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.997564</R21>
+                    <R22>0.069756</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX28">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">0</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX29">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX30">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX31">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX32">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX33">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX34">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="RBX35">
+      <Properties>
+        <string name="Name">Keyframe</string>
+        <float name="Time">0.160000</float>
+      </Properties>
+      <Item class="Pose" referent="RBX36">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0.000000</float>
+          <token name="EasingStyle">3</token>
+          <token name="EasingDirection">1</token>
+          <CoordinateFrame name="CFrame">
+            <X>0.000000</X>
+            <Y>0.000000</Y>
+            <Z>0.000000</Z>
+            <R00>1.000000</R00>
+            <R01>0.000000</R01>
+            <R02>0.000000</R02>
+            <R10>0.000000</R10>
+            <R11>1.000000</R11>
+            <R12>0.000000</R12>
+            <R20>0.000000</R20>
+            <R21>0.000000</R21>
+            <R22>1.000000</R22>
+          </CoordinateFrame>
+        </Properties>
+        <Item class="Pose" referent="RBX37">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <float name="Weight">0.000000</float>
+            <token name="EasingStyle">3</token>
+            <token name="EasingDirection">1</token>
+            <CoordinateFrame name="CFrame">
+              <X>0.000000</X>
+              <Y>0.000000</Y>
+              <Z>0.000000</Z>
+              <R00>1.000000</R00>
+              <R01>0.000000</R01>
+              <R02>0.000000</R02>
+              <R10>0.000000</R10>
+              <R11>1.000000</R11>
+              <R12>0.000000</R12>
+              <R20>0.000000</R20>
+              <R21>0.000000</R21>
+              <R22>1.000000</R22>
+            </CoordinateFrame>
+          </Properties>
+          <Item class="Pose" referent="RBX38">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <float name="Weight">1.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>0.829038</R00>
+                <R01>0.000000</R01>
+                <R02>0.559193</R02>
+                <R10>-0.116263</R10>
+                <R11>0.978148</R11>
+                <R12>0.172367</R12>
+                <R20>-0.546973</R20>
+                <R21>-0.207912</R21>
+                <R22>0.810921</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX39">
+              <Properties>
+                <string name="Name">Head</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.866025</R00>
+                  <R01>0.000000</R01>
+                  <R02>-0.500000</R02>
+                  <R10>-0.086824</R10>
+                  <R11>0.984808</R11>
+                  <R12>-0.150384</R12>
+                  <R20>0.492404</R20>
+                  <R21>0.173648</R21>
+                  <R22>0.852869</R22>
+                </CoordinateFrame>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="RBX40">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.990268</R00>
+                  <R01>0.139173</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.004857</R10>
+                  <R11>-0.034560</R11>
+                  <R12>-0.999391</R12>
+                  <R20>-0.139088</R20>
+                  <R21>0.989665</R21>
+                  <R22>-0.034899</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX41">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>0.994522</R11>
+                    <R12>-0.104528</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.104528</R21>
+                    <R22>0.994522</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX42">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">1</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="RBX43">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.970296</R00>
+                  <R01>0.241922</R01>
+                  <R02>0.000000</R02>
+                  <R10>-0.179783</R10>
+                  <R11>0.721070</R11>
+                  <R12>-0.669131</R12>
+                  <R20>-0.161877</R20>
+                  <R21>0.649255</R21>
+                  <R22>0.743145</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX44">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>-0.034899</R11>
+                    <R12>-0.999391</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.999391</R21>
+                    <R22>-0.034899</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX45">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">1</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX46">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX47">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX48">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX49">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX50">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX51">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="RBX52">
+      <Properties>
+        <string name="Name">Keyframe</string>
+        <float name="Time">0.240000</float>
+      </Properties>
+      <Item class="Pose" referent="RBX53">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0.000000</float>
+          <token name="EasingStyle">3</token>
+          <token name="EasingDirection">1</token>
+          <CoordinateFrame name="CFrame">
+            <X>0.000000</X>
+            <Y>0.000000</Y>
+            <Z>0.000000</Z>
+            <R00>1.000000</R00>
+            <R01>0.000000</R01>
+            <R02>0.000000</R02>
+            <R10>0.000000</R10>
+            <R11>1.000000</R11>
+            <R12>0.000000</R12>
+            <R20>0.000000</R20>
+            <R21>0.000000</R21>
+            <R22>1.000000</R22>
+          </CoordinateFrame>
+        </Properties>
+        <Item class="Pose" referent="RBX54">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <float name="Weight">0.000000</float>
+            <token name="EasingStyle">3</token>
+            <token name="EasingDirection">1</token>
+            <CoordinateFrame name="CFrame">
+              <X>0.000000</X>
+              <Y>0.000000</Y>
+              <Z>0.000000</Z>
+              <R00>1.000000</R00>
+              <R01>0.000000</R01>
+              <R02>0.000000</R02>
+              <R10>0.000000</R10>
+              <R11>1.000000</R11>
+              <R12>0.000000</R12>
+              <R20>0.000000</R20>
+              <R21>0.000000</R21>
+              <R22>1.000000</R22>
+            </CoordinateFrame>
+          </Properties>
+          <Item class="Pose" referent="RBX55">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <float name="Weight">1.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>0.898794</R00>
+                <R01>0.000000</R01>
+                <R02>0.438371</R02>
+                <R10>-0.076122</R10>
+                <R11>0.984808</R11>
+                <R12>0.156074</R12>
+                <R20>-0.431711</R20>
+                <R21>-0.173648</R21>
+                <R22>0.885139</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX56">
+              <Properties>
+                <string name="Name">Head</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.927184</R00>
+                  <R01>0.000000</R01>
+                  <R02>-0.374607</R02>
+                  <R10>-0.052135</R10>
+                  <R11>0.990268</R11>
+                  <R12>-0.129039</R12>
+                  <R20>0.370961</R20>
+                  <R21>0.139173</R21>
+                  <R22>0.918161</R22>
+                </CoordinateFrame>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="RBX57">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.994522</R00>
+                  <R01>0.104528</R01>
+                  <R02>0.000000</R02>
+                  <R10>-0.010926</R10>
+                  <R11>0.103956</R11>
+                  <R12>-0.994522</R12>
+                  <R20>-0.103956</R20>
+                  <R21>0.989074</R21>
+                  <R22>0.104528</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX58">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>0.978148</R11>
+                    <R12>-0.207912</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.207912</R21>
+                    <R22>0.978148</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX59">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">1</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="RBX60">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>0.970296</R00>
+                  <R01>0.241922</R01>
+                  <R02>0.000000</R02>
+                  <R10>-0.168053</R10>
+                  <R11>0.674024</R11>
+                  <R12>-0.719340</R12>
+                  <R20>-0.174024</R20>
+                  <R21>0.697972</R21>
+                  <R22>0.694658</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX61">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>0.034899</R11>
+                    <R12>-0.999391</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.999391</R21>
+                    <R22>0.034899</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX62">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">3</token>
+                    <token name="EasingDirection">1</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX63">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX64">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX65">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX66">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">3</token>
+              <token name="EasingDirection">1</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX67">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">3</token>
+                <token name="EasingDirection">1</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX68">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">3</token>
+                  <token name="EasingDirection">1</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Keyframe" referent="RBX69">
+      <Properties>
+        <string name="Name">Keyframe</string>
+        <float name="Time">0.420000</float>
+      </Properties>
+      <Item class="Pose" referent="RBX70">
+        <Properties>
+          <string name="Name">HumanoidRootPart</string>
+          <float name="Weight">0.000000</float>
+          <token name="EasingStyle">0</token>
+          <token name="EasingDirection">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0.000000</X>
+            <Y>0.000000</Y>
+            <Z>0.000000</Z>
+            <R00>1.000000</R00>
+            <R01>0.000000</R01>
+            <R02>0.000000</R02>
+            <R10>0.000000</R10>
+            <R11>1.000000</R11>
+            <R12>0.000000</R12>
+            <R20>0.000000</R20>
+            <R21>0.000000</R21>
+            <R22>1.000000</R22>
+          </CoordinateFrame>
+        </Properties>
+        <Item class="Pose" referent="RBX71">
+          <Properties>
+            <string name="Name">LowerTorso</string>
+            <float name="Weight">0.000000</float>
+            <token name="EasingStyle">0</token>
+            <token name="EasingDirection">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0.000000</X>
+              <Y>0.000000</Y>
+              <Z>0.000000</Z>
+              <R00>1.000000</R00>
+              <R01>0.000000</R01>
+              <R02>0.000000</R02>
+              <R10>0.000000</R10>
+              <R11>1.000000</R11>
+              <R12>0.000000</R12>
+              <R20>0.000000</R20>
+              <R21>0.000000</R21>
+              <R22>1.000000</R22>
+            </CoordinateFrame>
+          </Properties>
+          <Item class="Pose" referent="RBX72">
+            <Properties>
+              <string name="Name">UpperTorso</string>
+              <float name="Weight">1.000000</float>
+              <token name="EasingStyle">0</token>
+              <token name="EasingDirection">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX73">
+              <Properties>
+                <string name="Name">Head</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">0</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+            </Item>
+            <Item class="Pose" referent="RBX74">
+              <Properties>
+                <string name="Name">RightUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">0</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX75">
+                <Properties>
+                  <string name="Name">RightLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">0</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX76">
+                  <Properties>
+                    <string name="Name">RightHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">0</token>
+                    <token name="EasingDirection">0</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+            <Item class="Pose" referent="RBX77">
+              <Properties>
+                <string name="Name">LeftUpperArm</string>
+                <float name="Weight">1.000000</float>
+                <token name="EasingStyle">0</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX78">
+                <Properties>
+                  <string name="Name">LeftLowerArm</string>
+                  <float name="Weight">1.000000</float>
+                  <token name="EasingStyle">0</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+                <Item class="Pose" referent="RBX79">
+                  <Properties>
+                    <string name="Name">LeftHand</string>
+                    <float name="Weight">1.000000</float>
+                    <token name="EasingStyle">0</token>
+                    <token name="EasingDirection">0</token>
+                    <CoordinateFrame name="CFrame">
+                      <X>0.000000</X>
+                      <Y>0.000000</Y>
+                      <Z>0.000000</Z>
+                      <R00>1.000000</R00>
+                      <R01>0.000000</R01>
+                      <R02>0.000000</R02>
+                      <R10>0.000000</R10>
+                      <R11>1.000000</R11>
+                      <R12>0.000000</R12>
+                      <R20>0.000000</R20>
+                      <R21>0.000000</R21>
+                      <R22>1.000000</R22>
+                    </CoordinateFrame>
+                  </Properties>
+                </Item>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX80">
+            <Properties>
+              <string name="Name">RightUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">0</token>
+              <token name="EasingDirection">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX81">
+              <Properties>
+                <string name="Name">RightLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">0</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX82">
+                <Properties>
+                  <string name="Name">RightFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">0</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Pose" referent="RBX83">
+            <Properties>
+              <string name="Name">LeftUpperLeg</string>
+              <float name="Weight">0.000000</float>
+              <token name="EasingStyle">0</token>
+              <token name="EasingDirection">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0.000000</X>
+                <Y>0.000000</Y>
+                <Z>0.000000</Z>
+                <R00>1.000000</R00>
+                <R01>0.000000</R01>
+                <R02>0.000000</R02>
+                <R10>0.000000</R10>
+                <R11>1.000000</R11>
+                <R12>0.000000</R12>
+                <R20>0.000000</R20>
+                <R21>0.000000</R21>
+                <R22>1.000000</R22>
+              </CoordinateFrame>
+            </Properties>
+            <Item class="Pose" referent="RBX84">
+              <Properties>
+                <string name="Name">LeftLowerLeg</string>
+                <float name="Weight">0.000000</float>
+                <token name="EasingStyle">0</token>
+                <token name="EasingDirection">0</token>
+                <CoordinateFrame name="CFrame">
+                  <X>0.000000</X>
+                  <Y>0.000000</Y>
+                  <Z>0.000000</Z>
+                  <R00>1.000000</R00>
+                  <R01>0.000000</R01>
+                  <R02>0.000000</R02>
+                  <R10>0.000000</R10>
+                  <R11>1.000000</R11>
+                  <R12>0.000000</R12>
+                  <R20>0.000000</R20>
+                  <R21>0.000000</R21>
+                  <R22>1.000000</R22>
+                </CoordinateFrame>
+              </Properties>
+              <Item class="Pose" referent="RBX85">
+                <Properties>
+                  <string name="Name">LeftFoot</string>
+                  <float name="Weight">0.000000</float>
+                  <token name="EasingStyle">0</token>
+                  <token name="EasingDirection">0</token>
+                  <CoordinateFrame name="CFrame">
+                    <X>0.000000</X>
+                    <Y>0.000000</Y>
+                    <Z>0.000000</Z>
+                    <R00>1.000000</R00>
+                    <R01>0.000000</R01>
+                    <R02>0.000000</R02>
+                    <R10>0.000000</R10>
+                    <R11>1.000000</R11>
+                    <R12>0.000000</R12>
+                    <R20>0.000000</R20>
+                    <R21>0.000000</R21>
+                    <R22>1.000000</R22>
+                  </CoordinateFrame>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

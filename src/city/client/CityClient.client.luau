@@ -15,6 +15,7 @@ local UI = require(ReplicatedStorage.Shared.UI)
 local Client = script.Parent
 local ClientState = require(Client.ClientState)
 local ShiftLock = require(Client.ShiftLock)
+local Poses = require(Client.Poses)
 local Effects = require(Client.Effects)
 local CombatController = require(Client.CombatController)
 local HUD = require(Client.HUD)
@@ -74,6 +75,7 @@ Net.Event("Downed").OnClientEvent:Connect(function(isDowned: boolean, bleedEnd: 
 end)
 
 ShiftLock.Init(screen)
+Poses.Init()
 Effects.Init(screen)
 CombatController.Init()
 HUD.Init(screen)

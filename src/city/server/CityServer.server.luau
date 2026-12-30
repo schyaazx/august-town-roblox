@@ -3,8 +3,10 @@
 ]]
 
 local Players = game:GetService("Players")
-local ServerScriptService = game:GetService("ServerScriptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CityDirectory = require(ServerScriptService.ServerShared.CityDirectory)
@@ -23,6 +25,35 @@ local Admin = require(Server.Admin)
 local _ = Combat -- โหลดเพื่อผูก Remote
 
 Players.CharacterAutoLoads = false
+
+-- ใน Studio: คัดลอกไฟล์อนิเมชัน KeyframeSequence ทั้งหมดเข้า ServerStorage/AnimSaves เพื่อให้เปิดแก้ใน Animation Editor ได้ทันที
+if RunService:IsStudio() then
+	local animRoot = ReplicatedStorage:FindFirstChild("Animations")
+	if animRoot then
+		local animSaves = ServerStorage:FindFirstChild("AnimSaves")
+		if not animSaves then
+			local m = Instance.new("Model")
+			m.Name = "AnimSaves"
+			m.Parent = ServerStorage
+			animSaves = m
+		end
+		for _, rigName in { "R15", "R6" } do
+			local rigFolder = animRoot:FindFirstChild(rigName)
+			if rigFolder then
+				for _, child in rigFolder:GetChildren() do
+					if child:IsA("KeyframeSequence") then
+						local savedName = rigName .. "_" .. child.Name
+						if not animSaves:FindFirstChild(savedName) then
+							local clone = child:Clone()
+							clone.Name = savedName
+							clone.Parent = animSaves
+						end
+					end
+				end
+			end
+		end
+	end
+end
 
 MapBuilder.Build()
 Shop.Init()

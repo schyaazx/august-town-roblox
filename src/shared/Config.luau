@@ -96,7 +96,8 @@ Config.Combat = {
 
 --[[
 	ใส่ Animation ID ของคุณเองได้ (rbxassetid://xxxx)
-	ถ้าเว้นว่าง ระบบจะใช้อนิเมชัน FiveM แบบ Full-Body Procedural (15 ข้อต่อ R15) ให้อัตโนมัติ
+	ถ้าเว้นว่าง ระบบจะเล่นไฟล์อนิเมชัน KeyframeSequence (.rbxmx) จาก src/city/animations/{R15,R6} (รองรับทั้ง R15 และ R6)
+	ใน Studio จะถูกคัดลอกเข้า ServerStorage/AnimSaves เพื่อให้เปิดแก้ใน Animation Editor ได้ทันที
 ]]
 Config.Animations = {
 	Idle = "",

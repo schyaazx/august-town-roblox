@@ -74,20 +74,24 @@ local Remotes = require(script.Parent.Remotes)
 local State = require(script.Parent.State)
 local WeaponModels = require(script.Parent.WeaponModels)
 
-local function dummy(pos: Vector3, parent: Instance, swingBat: boolean?)
+local function dummy(pos: Vector3, parent: Instance, swingBat: boolean?, rigType: Enum.HumanoidRigType?)
+	local targetRig = rigType or Enum.HumanoidRigType.R15
 	local ok, model = pcall(function()
 		local desc = Instance.new("HumanoidDescription")
-		return Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
+		return Players:CreateHumanoidModelFromDescriptionAsync(desc, targetRig)
 	end)
 	if not ok or not model then
 		return
 	end
 	local spawnCf = CFrame.new(pos + Vector3.new(0, 3, 0)) * CFrame.Angles(0, math.rad(180), 0)
-	model.Name = if swingBat then "หุ่นซ้อมสวนไม้" else "หุ่นซ้อม"
+	local rigLabel = if targetRig == Enum.HumanoidRigType.R6 then "R6" else "R15"
+	model.Name = if swingBat then "หุ่นซ้อมสวนไม้" else ("หุ่นซ้อม " .. rigLabel)
 	model:SetAttribute("SpawnCF", spawnCf)
 	model:PivotTo(spawnCf)
 	local hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid
-	hum.DisplayName = if swingBat then "หุ่นซ้อมง้างไม้ (ซ้อมสวนอีโม)" else "หุ่นซ้อม (เล็งหัว/แทงหลัง)"
+	hum.DisplayName = if swingBat
+		then "หุ่นซ้อมง้างไม้ (ซ้อมสวนอีโม)"
+		else ("หุ่นซ้อม " .. rigLabel .. " (เล็งหัว/แทงหลัง)")
 	hum.MaxHealth = 150
 	hum.Health = 150
 	hum.WalkSpeed = 0
@@ -189,7 +193,8 @@ function MapBuilder.Build()
 	part({ Name = "ArenaFloor", Size = Vector3.new(40, 0.4, 40), Position = Vector3.new(50, 0.2, 50), Color = Color3.fromRGB(120, 60, 60), Material = Enum.Material.Concrete }, arena)
 	sign("ลานซ้อมตี", Color3.fromRGB(255, 200, 60), CFrame.new(50, 6, 29.6), arena)
 	for i = -1, 1 do
-		task.spawn(dummy, Vector3.new(50 + i * 10, 0.4, 58), arena, i == 0)
+		local rigType = if i == -1 then Enum.HumanoidRigType.R6 else Enum.HumanoidRigType.R15
+		task.spawn(dummy, Vector3.new(50 + i * 10, 0.4, 58), arena, i == 0, rigType)
 	end
 
 	-- ตึกประกอบฉาก

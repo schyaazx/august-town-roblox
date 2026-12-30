@@ -6,6 +6,9 @@
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
+      },
+      "Animations": {
+        "$path": "src/city/animations"
       }
     },
 

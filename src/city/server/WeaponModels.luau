@@ -87,10 +87,15 @@ local builders: { [string]: () -> Model } = {
 	end,
 }
 
--- มุมการถือ (สัมพันธ์กับมือขวา)
-local grips: { [string]: CFrame } = {
-	Bat = CFrame.new(0, -0.25, 0) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(60)),
-	Knife = CFrame.new(0, -0.3, -0.15) * CFrame.Angles(math.rad(-90), 0, 0),
+-- มุมการถือแยกตาม Rig (R15 RightHand กับ R6 Right Arm ยาวและตำแหน่งมือต่างกัน)
+local gripsR15: { [string]: CFrame } = {
+	Bat = CFrame.new(0, -0.18, -0.05) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(-30)),
+	Knife = CFrame.new(0, -0.18, -0.12) * CFrame.Angles(math.rad(-135), 0, 0),
+}
+
+local gripsR6: { [string]: CFrame } = {
+	Bat = CFrame.new(0, -0.95, -0.05) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(-30)),
+	Knife = CFrame.new(0, -0.95, -0.15) * CFrame.Angles(math.rad(-135), 0, 0),
 }
 
 function WeaponModels.Remove(char: Model)
@@ -124,8 +129,11 @@ function WeaponModels.Attach(char: Model, itemId: string)
 	if not model or not model.PrimaryPart then
 		return
 	end
+	local isR6 = hand.Name == "Right Arm"
+	local grips = if isR6 then gripsR6 else gripsR15
+	local fallbackGrip = if isR6 then CFrame.new(0, -0.95, 0) else CFrame.new(0, -0.18, 0)
 	model.Name = "HeldWeapon"
-	weld(hand, model.PrimaryPart, grips[itemId] or CFrame.new(0, -0.3, 0))
+	weld(hand, model.PrimaryPart, grips[itemId] or fallbackGrip)
 	model.Parent = char
 end
 

@@ -59,15 +59,56 @@ end
 local builders: { [string]: () -> Model } = {
 	Bat = function()
 		local model = Instance.new("Model")
-		local handle = makePart("Handle", Vector3.new(0.28, 1.1, 0.28), Color3.fromRGB(40, 30, 25), Enum.Material.Fabric)
+		local gripColor = Color3.fromRGB(30, 28, 32)
+		local knobColor = Color3.fromRGB(165, 118, 72)
+		local taperColor = Color3.fromRGB(178, 128, 78)
+		local barrelColor = Color3.fromRGB(182, 132, 80)
+
+		local handle = makePart("Handle", Vector3.new(0.92, 0.12, 0.12), gripColor, Enum.Material.Fabric)
 		handle.Shape = Enum.PartType.Cylinder
-		handle.Size = Vector3.new(1.1, 0.28, 0.28)
 		handle.Parent = model
-		local body = makePart("Body", Vector3.new(2.6, 0.42, 0.42), Color3.fromRGB(170, 120, 70), Enum.Material.Wood)
-		body.Shape = Enum.PartType.Cylinder
-		body.Parent = model
-		weld(handle, body, CFrame.new(1.8, 0, 0))
-		addTrail(body, Vector3.new(0.3, 0, 0), Vector3.new(1.3, 0, 0), Color3.fromRGB(255, 220, 170), 0.14)
+
+		local knob = makePart("Knob", Vector3.new(0.08, 0.20, 0.20), knobColor, Enum.Material.Wood)
+		knob.Shape = Enum.PartType.Cylinder
+		knob.Parent = model
+		weld(handle, knob, CFrame.new(-0.48, 0, 0))
+
+		local collar = makePart("GripCollar", Vector3.new(0.05, 0.135, 0.135), Color3.fromRGB(18, 18, 20), Enum.Material.SmoothPlastic)
+		collar.Shape = Enum.PartType.Cylinder
+		collar.Parent = model
+		weld(handle, collar, CFrame.new(0.46, 0, 0))
+
+		local taper1 = makePart("Taper1", Vector3.new(0.34, 0.135, 0.135), taperColor, Enum.Material.Wood)
+		taper1.Shape = Enum.PartType.Cylinder
+		taper1.Parent = model
+		weld(handle, taper1, CFrame.new(0.64, 0, 0))
+
+		local taper2 = makePart("Taper2", Vector3.new(0.36, 0.160, 0.160), taperColor, Enum.Material.Wood)
+		taper2.Shape = Enum.PartType.Cylinder
+		taper2.Parent = model
+		weld(handle, taper2, CFrame.new(0.97, 0, 0))
+
+		local taper3 = makePart("Taper3", Vector3.new(0.36, 0.188, 0.188), taperColor, Enum.Material.Wood)
+		taper3.Shape = Enum.PartType.Cylinder
+		taper3.Parent = model
+		weld(handle, taper3, CFrame.new(1.31, 0, 0))
+
+		local taper4 = makePart("Taper4", Vector3.new(0.36, 0.214, 0.214), taperColor, Enum.Material.Wood)
+		taper4.Shape = Enum.PartType.Cylinder
+		taper4.Parent = model
+		weld(handle, taper4, CFrame.new(1.65, 0, 0))
+
+		local barrel = makePart("Barrel", Vector3.new(0.96, 0.236, 0.236), barrelColor, Enum.Material.Wood)
+		barrel.Shape = Enum.PartType.Cylinder
+		barrel.Parent = model
+		weld(handle, barrel, CFrame.new(2.29, 0, 0))
+
+		local barrelCap = makePart("BarrelCap", Vector3.new(0.236, 0.236, 0.236), barrelColor, Enum.Material.Wood)
+		barrelCap.Shape = Enum.PartType.Ball
+		barrelCap.Parent = model
+		weld(handle, barrelCap, CFrame.new(2.77, 0, 0))
+
+		addTrail(barrel, Vector3.new(-0.32, 0, 0), Vector3.new(0.56, 0, 0), Color3.fromRGB(255, 225, 175), 0.15)
 		model.PrimaryPart = handle
 		return model
 	end,
@@ -89,12 +130,12 @@ local builders: { [string]: () -> Model } = {
 
 -- มุมการถือแยกตาม Rig (R15 RightHand กับ R6 Right Arm ยาวและตำแหน่งมือต่างกัน)
 local gripsR15: { [string]: CFrame } = {
-	Bat = CFrame.new(0, -0.18, -0.05) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(-30)),
+	Bat = CFrame.new(0, -0.16, -0.04) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(-30)),
 	Knife = CFrame.new(0, -0.18, -0.12) * CFrame.Angles(math.rad(-135), 0, 0),
 }
 
 local gripsR6: { [string]: CFrame } = {
-	Bat = CFrame.new(0, -0.95, -0.05) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(-30)),
+	Bat = CFrame.new(0, -0.95, -0.04) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.rad(-30)),
 	Knife = CFrame.new(0, -0.95, -0.15) * CFrame.Angles(math.rad(-135), 0, 0),
 }
 

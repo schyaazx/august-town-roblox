@@ -430,6 +430,8 @@ function CombatController.Init()
 			ClientState.TogglePanel("emote")
 		elseif input.KeyCode == Enum.KeyCode.I or input.KeyCode == Enum.KeyCode.B then
 			ClientState.TogglePanel("inventory")
+		elseif input.KeyCode == Enum.KeyCode.M then
+			ClientState.TogglePanel("servers")
 		elseif input.KeyCode == Enum.KeyCode.H then
 			if ClientState.downed then
 				CombatController.RequestRespawn()

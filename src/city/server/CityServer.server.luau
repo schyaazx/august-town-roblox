@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
+local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CityDirectory = require(ServerScriptService.ServerShared.CityDirectory)
@@ -147,20 +148,186 @@ for _, p in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, p)
 end
 
+local pendingCityClaims: { [Player]: number } = {}
+local lastSwitchAt: { [Player]: number } = {}
+
+local function canDirectWarp(player: Player): boolean
+	local mode: any = Config.AllowDirectPlaceIdWarp
+	if mode == "all" then
+		return true
+	elseif mode == "admin" then
+		return Admin.IsAdmin(player)
+	end
+	return false
+end
+
+local function releasePendingClaim(player: Player)
+	local cid = pendingCityClaims[player]
+	if cid then
+		pendingCityClaims[player] = nil
+		CityDirectory.ReleaseClaim(cid, player.UserId)
+	end
+end
+
 Players.PlayerRemoving:Connect(function(player)
 	nextSpawn[player] = nil
+	lastSwitchAt[player] = nil
+	releasePendingClaim(player)
 end)
 
--- กลับ Lobby
-Remotes.BackToLobby.OnServerEvent:Connect(function(player)
-	if CityDirectory.Mock or Config.LobbyPlaceId == 0 then
-		Remotes.Notify:FireClient(player, "ทดสอบใน Studio: กลับ Lobby ไม่ได้ (ต้อง Publish ก่อน)", "bad")
+Remotes.GetServers.OnServerInvoke = function(player: Player)
+	local cities = {}
+	for _, cfg in Config.Cities do
+		local status = CityDirectory.GetStatus(cfg.Id)
+		local placeId = CityDirectory.ResolvePlaceId(cfg)
+		table.insert(cities, {
+			Id = cfg.Id,
+			Name = cfg.Name,
+			Description = cfg.Description,
+			Players = if status then status.Players else 0,
+			Pending = if status then status.Pending else 0,
+			Max = cfg.MaxPlayers,
+			Online = if status then status.Online else false,
+			PlaceId = placeId,
+			Configured = placeId ~= 0,
+		})
+	end
+	return {
+		currentCityId = Presence.City.Id,
+		lobbyPlaceId = Config.LobbyPlaceId,
+		mock = CityDirectory.Mock,
+		canDirectWarp = canDirectWarp(player),
+		cities = cities,
+		extraPlaces = Config.ExtraPlaces or {},
+	}
+end
+
+local function doReturnToLobby(player: Player)
+	if CityDirectory.Mock then
+		Remotes.TeleportStatus:FireClient(player, "mock", "หน้าเลือกเซิร์ฟ (Lobby)", "Config.LobbyPlaceId: " .. tostring(Config.LobbyPlaceId))
+		Remotes.Notify:FireClient(player, "[ทดสอบใน Studio] จำลองการกลับ Lobby", "good")
+		return
+	end
+	if Config.LobbyPlaceId == 0 then
+		Remotes.Notify:FireClient(player, "ยังไม่ได้ตั้งค่า Config.LobbyPlaceId ใน Config.luau", "bad")
 		return
 	end
 	PlayerData.Save(player, false)
-	if not CityDirectory.TeleportToLobby({ player }) then
-		Remotes.Notify:FireClient(player, "กลับ Lobby ไม่สำเร็จ ลองใหม่", "bad")
+	Remotes.TeleportStatus:FireClient(player, "starting", "หน้าเลือกเซิร์ฟ (Lobby)", "กำลังบันทึกข้อมูลและย้ายกลับ Lobby...")
+	local ok, err = CityDirectory.TeleportToLobby({ player })
+	if not ok then
+		local friendly = tostring(err or "กลับ Lobby ไม่สำเร็จ ลองใหม่")
+		Remotes.TeleportStatus:FireClient(player, "failed", "Lobby", friendly)
+		Remotes.Notify:FireClient(player, friendly, "bad")
 	end
+end
+
+-- กลับ Lobby (รองรับปุ่มเดิมและ remote เดิม)
+Remotes.BackToLobby.OnServerEvent:Connect(function(player)
+	local t = os.clock()
+	if lastSwitchAt[player] and t - lastSwitchAt[player] < 1.5 then
+		return
+	end
+	lastSwitchAt[player] = t
+	doReturnToLobby(player)
+end)
+
+-- สลับเซิร์ฟ / วาปข้าม Place จากในเมือง
+Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any, targetId: any, label: any)
+	local t = os.clock()
+	if lastSwitchAt[player] and t - lastSwitchAt[player] < 1.5 then
+		return
+	end
+	lastSwitchAt[player] = t
+
+	local char = player.Character
+	if char and char:GetAttribute("Downed") == true and not Admin.IsAdmin(player) then
+		Remotes.Notify:FireClient(player, "ไม่สามารถย้ายเซิร์ฟขณะกำลังสลบได้", "bad")
+		return
+	end
+
+	if action == "lobby" then
+		doReturnToLobby(player)
+	elseif action == "city" then
+		if typeof(targetId) ~= "number" then
+			return
+		end
+		local cfg = CityDirectory.GetCityConfig(targetId)
+		if not cfg then
+			Remotes.Notify:FireClient(player, "ไม่พบเซิร์ฟที่เลือก", "bad")
+			return
+		end
+		if targetId == Presence.City.Id then
+			Remotes.Notify:FireClient(player, "คุณอยู่ที่ " .. cfg.Name .. " อยู่แล้ว", "info")
+			return
+		end
+		local placeId = CityDirectory.ResolvePlaceId(cfg)
+		if not CityDirectory.Mock and placeId == 0 then
+			Remotes.Notify:FireClient(player, "ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau", "bad")
+			return
+		end
+		if not CityDirectory.TryClaim(targetId, player.UserId) then
+			Remotes.Notify:FireClient(player, cfg.Name .. " เต็มแล้ว กรุณาลองใหม่อีกครั้ง", "bad")
+			return
+		end
+		pendingCityClaims[player] = targetId
+		PlayerData.Save(player, false)
+		if not CityDirectory.Mock then
+			Remotes.TeleportStatus:FireClient(player, "starting", cfg.Name, "บันทึกข้อมูลแล้ว กำลังเดินทาง...")
+		end
+		local ok, err = CityDirectory.Teleport(player, targetId)
+		if ok then
+			Remotes.Notify:FireClient(player, "กำลังย้ายไป " .. cfg.Name .. " ...", "good")
+		elseif err == "MOCK" then
+			local detail = if placeId ~= 0
+				then ("PlaceId: " .. tostring(placeId))
+				else "ยังไม่ได้ตั้งค่า Config.CityPlaceId / PlaceId (โหมดทดสอบ Studio)"
+			Remotes.TeleportStatus:FireClient(player, "mock", cfg.Name, detail)
+			Remotes.Notify:FireClient(player, "[ทดสอบใน Studio] จำลองการย้ายไป " .. cfg.Name, "good")
+			task.delay(2.2, function()
+				releasePendingClaim(player)
+			end)
+		else
+			releasePendingClaim(player)
+			local friendly = tostring(err or "ย้ายเซิร์ฟไม่สำเร็จ")
+			Remotes.TeleportStatus:FireClient(player, "failed", cfg.Name, friendly)
+			Remotes.Notify:FireClient(player, "ย้ายเซิร์ฟไม่สำเร็จ: " .. friendly, "bad")
+		end
+	elseif action == "place" then
+		if not canDirectWarp(player) then
+			Remotes.Notify:FireClient(player, "คุณไม่มีสิทธิ์วาปตรงด้วย PlaceId", "bad")
+			return
+		end
+		local numericId = tonumber(targetId)
+		if not numericId or numericId <= 0 or math.floor(numericId) ~= numericId then
+			Remotes.Notify:FireClient(player, "เลข PlaceId ไม่ถูกต้อง", "bad")
+			return
+		end
+		local targetLabel = if type(label) == "string" and label ~= "" then label else ("Place #" .. tostring(numericId))
+		PlayerData.Save(player, false)
+		if not CityDirectory.Mock then
+			Remotes.TeleportStatus:FireClient(player, "starting", targetLabel, "PlaceId: " .. tostring(numericId))
+		end
+		local ok, err = CityDirectory.TeleportToPlaceId(player, numericId, targetLabel)
+		if ok then
+			Remotes.Notify:FireClient(player, "กำลังวาปไป " .. targetLabel .. " ...", "good")
+		elseif err == "MOCK" then
+			Remotes.TeleportStatus:FireClient(player, "mock", targetLabel, "PlaceId: " .. tostring(numericId))
+			Remotes.Notify:FireClient(player, "[ทดสอบใน Studio] จำลองการวาปไป " .. targetLabel, "good")
+		else
+			local friendly = tostring(err or "วาปไม่สำเร็จ")
+			Remotes.TeleportStatus:FireClient(player, "failed", targetLabel, friendly)
+			Remotes.Notify:FireClient(player, "วาปไม่สำเร็จ: " .. friendly, "bad")
+		end
+	end
+end)
+
+TeleportService.TeleportInitFailed:Connect(function(player: Player, result, message: string)
+	releasePendingClaim(player)
+	local friendly = CityDirectory.FormatTeleportError(result, message)
+	Remotes.TeleportStatus:FireClient(player, "failed", "วาปไม่สำเร็จ", friendly)
+	Remotes.Notify:FireClient(player, "วาปไม่สำเร็จ: " .. friendly, "bad")
+	warn("[City] TeleportInitFailed", player.Name, result, message)
 end)
 
 -- เงินเดือน

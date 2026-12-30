@@ -290,9 +290,44 @@ function Combat.Attack(player: Player, hint: Instance?, _aimPoint: Vector3?)
 	local def = WeaponDefs[weaponId] or WeaponDefs.Fists
 
 	local wasCrouching = s.crouching
+	local wasSprinting = s.sprinting
+	local wasPostDodge = (t - s.lastDodge) <= 0.85
+	local flatSpeed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
 	local usedRam = s.ram or (t - s.ramEnd) <= C.RamCancelWindow
 
 	local windup = def.Windup
+	local poseName: string = def.Pose
+	if weaponId == "Bat" then
+		if wasSprinting or flatSpeed >= Config.Movement.WalkSpeed + 3.0 then
+			poseName = "BatSprintSwing"
+			s.comboStep = 1
+		elseif wasPostDodge or usedRam then
+			poseName = "BatJawSwing"
+			s.comboStep = 1
+		elseif wasCrouching then
+			poseName = "BatLowSwing"
+			s.comboStep = 1
+		else
+			if (t - s.lastAttack) <= 1.85 and s.lastComboWeapon == "Bat" then
+				s.comboStep = (s.comboStep % 3) + 1
+			else
+				s.comboStep = 1
+			end
+			if s.comboStep == 1 then
+				poseName = "BatSwing"
+			elseif s.comboStep == 2 then
+				poseName = "BatSwing2"
+				windup *= 0.90
+			else
+				poseName = "BatSwing3"
+				windup *= 1.05
+			end
+		end
+	else
+		s.comboStep = 0
+	end
+	s.lastComboWeapon = weaponId
+
 	if usedRam then
 		windup *= C.RamWindupMultiplier
 	end
@@ -317,7 +352,7 @@ function Combat.Attack(player: Player, hint: Instance?, _aimPoint: Vector3?)
 	s.winding = { weapon = weaponId, token = token, endsAt = t + windup }
 	State.refreshSpeed(player)
 
-	Remotes.Pose:FireAllClients(char, def.Pose, windup)
+	Remotes.Pose:FireAllClients(char, poseName, windup)
 	Health.PlaySound(root, Config.Sounds.Swing, 0.55)
 
 	task.delay(windup, function()

@@ -13,6 +13,8 @@ local State = {}
 export type CombatState = {
 	lastAttack: number,
 	cooldown: number,
+	comboStep: number,
+	lastComboWeapon: string?,
 	winding: { weapon: string, token: number, endsAt: number }?,
 	windToken: number,
 	dodgeUntil: number,
@@ -36,6 +38,8 @@ function State.get(key: Instance): CombatState
 		s = {
 			lastAttack = 0,
 			cooldown = 0,
+			comboStep = 0,
+			lastComboWeapon = nil,
 			winding = nil,
 			windToken = 0,
 			dodgeUntil = 0,
@@ -67,6 +71,8 @@ end
 -- รีเซ็ตเฉพาะสถานะต่อสู้ (ใช้ตอนเกิดใหม่)
 function State.resetCombat(key: Instance)
 	local s = State.get(key)
+	s.comboStep = 0
+	s.lastComboWeapon = nil
 	s.winding = nil
 	s.windToken += 1
 	s.dodgeUntil = 0

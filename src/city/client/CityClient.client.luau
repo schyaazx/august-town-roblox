@@ -22,6 +22,7 @@ local HUD = require(Client.HUD)
 local InventoryUI = require(Client.InventoryUI)
 local ShopUI = require(Client.ShopUI)
 local AdminUI = require(Client.AdminUI)
+local ServerBrowserUI = require(Client.ServerBrowserUI)
 local MobileControls = require(Client.MobileControls)
 
 local LocalPlayer = Players.LocalPlayer
@@ -82,6 +83,7 @@ HUD.Init(screen)
 InventoryUI.Init(screen)
 ShopUI.Init(screen)
 AdminUI.Init(screen)
+ServerBrowserUI.Init(screen)
 MobileControls.Init(screen)
 
 -- ขอข้อมูลรอบแรก (เผื่อ Server ส่งมาก่อน Client โหลดเสร็จ)

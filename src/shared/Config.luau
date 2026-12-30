@@ -2,26 +2,48 @@
 	Config — ตั้งค่าหลักของเกมทั้งหมดอยู่ที่ไฟล์นี้
 	ใช้ร่วมกันทั้ง Lobby และเมือง (เซิร์ฟ 1/2/3)
 
-	!! สิ่งที่ต้องแก้ก่อนเปิดเกมจริง !!
-	1) LobbyPlaceId  = PlaceId ของ Lobby (Start Place)
-	2) Cities[*].PlaceId = PlaceId ของแต่ละเซิร์ฟ (สร้าง Place แยกใน Experience เดียวกัน)
-	3) ตั้ง Max Players ของแต่ละ Place เมือง ใน Game Settings ให้ตรงกับ MaxPlayers ด้านล่าง
+	!! วิธีตั้งค่าก่อนเปิดเกมจริง (รองรับ 2 แบบ) !!
+	แบบง่ายที่สุด (แนะนำ):
+	  1) ใส่ LobbyPlaceId = เลข PlaceId ของ Lobby (Start Place)
+	  2) ใส่ CityPlaceId  = เลข PlaceId ของ Place เมืองเพียงอันเดียว
+	     → เซิร์ฟ 1/2/3 จะแยกห้องเป็น Reserved Server คนละห้องให้อัตโนมัติ!
+	แบบแยก Place / ข้ามแมพ:
+	  - ใส่ PlaceId แยกในแต่ละแถวของ Cities (ถ้าไม่ใส่จะใช้ CityPlaceId แทน)
+	  - UseReservedServer = "auto" (ค่าเริ่มต้น) จะใช้ Reserved Server ถ้าอยู่ใน Experience เดียวกัน
+	    และสลับเป็น Teleport ปกติอัตโนมัติถ้าเป็น Place แยก / ต่าง Experience
+	  - หรือตั้ง UseReservedServer = false เพื่อวาปเข้าเซิร์ฟสาธารณะของ Place นั้นตรง ๆ
+	  - สามารถเพิ่มแมพเสริมใน Config.ExtraPlaces ได้
 ]]
 
 local Config = {}
 
 Config.GameName = "AUGUST TOWN"
-Config.Version = "0.1.0"
+Config.Version = "0.2.0"
 
 -- Lobby (Start Place ของ Experience)
 Config.LobbyPlaceId = 0
 
--- รายชื่อเซิร์ฟ: 1 เซิร์ฟ = 1 Place แยกกัน (คนในเซิร์ฟเดียวกันจะอยู่เซิร์ฟเวอร์เดียวกันเสมอ)
+-- Place เมืองหลัก (ใส่แค่อันนี้ เซิร์ฟ 1/2/3 ก็แยกห้องเล่นได้เลย!)
+Config.CityPlaceId = 0
+
+-- รายชื่อเซิร์ฟ (ไม่จำเป็นต้องใส่ PlaceId แยกถ้าใส่ Config.CityPlaceId ไว้แล้ว)
+-- UseReservedServer: "auto" (แนะนำ) | true (บังคับห้องส่วนตัวประจำเซิร์ฟ) | false (เซิร์ฟสาธารณะตรง ๆ)
 Config.Cities = {
-	{ Id = 1, Name = "เซิร์ฟ 1", Description = "เมืองหลัก", PlaceId = 0, MaxPlayers = 50 },
-	{ Id = 2, Name = "เซิร์ฟ 2", Description = "เมืองสำรอง", PlaceId = 0, MaxPlayers = 50 },
-	{ Id = 3, Name = "เซิร์ฟ 3", Description = "เมืองสำรอง", PlaceId = 0, MaxPlayers = 50 },
+	{ Id = 1, Name = "เซิร์ฟ 1", Description = "เมืองหลัก • RP ทั่วไป", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 2, Name = "เซิร์ฟ 2", Description = "เมืองสำรอง • ปะทะ/ซ้อม", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 3, Name = "เซิร์ฟ 3", Description = "เมืองสำรอง • กิจกรรม", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
 }
+
+-- รายชื่อ Place พิเศษเพิ่มเติม (เช่น แมพย่อย / กิจกรรม / เมืองใหม่)
+-- ตัวอย่าง: { { Name = "สนามประลอง", Description = "โหมด 1v1", PlaceId = 123456789 } }
+Config.ExtraPlaces = {} :: { { Name: string, Description: string?, PlaceId: number } }
+
+-- ถ้า true จะเตะ/ส่งกลับ Lobby เมื่อผู้เล่นเข้าเมืองแบบไม่ผ่าน Reserved Server
+-- ค่าเริ่มต้น false เพื่อรองรับทั้งการวาปข้าม Place แบบสาธารณะและการกด Join ตรง ๆ
+Config.RequireReservedServer = false
+
+-- อนุญาตให้กรอกเลข PlaceId วาปตรงจากหน้าเลือกเซิร์ฟ: "admin" | "all" | false
+Config.AllowDirectPlaceIdWarp = "admin"
 
 -- เวลาทดสอบใน Studio (PlaceId ยังไม่ตรงกับเซิร์ฟไหน) ให้ถือว่าเป็นเซิร์ฟนี้
 Config.StudioCityId = 1
@@ -107,6 +129,11 @@ Config.Animations = {
 	CrouchIdle = "",
 	CrouchWalk = "",
 	BatSwing = "",
+	BatSwing2 = "",
+	BatSwing3 = "",
+	BatJawSwing = "",
+	BatSprintSwing = "",
+	BatLowSwing = "",
 	KnifeStab = "",
 	KnifeEmoteAttacker = "",
 	KnifeEmoteVictim = "",

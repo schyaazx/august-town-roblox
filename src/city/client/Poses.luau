@@ -67,12 +67,22 @@ type CharRuntime = {
 -- จุดกระทบ (Impact Time) ในไฟล์ KeyframeSequence สำหรับสเกล 2 ช่วง (ง้าง -> กระทบ -> เก็บอาวุธ)
 local IMPACT_TIMES: { [string]: number } = {
 	BatSwing = 0.44,
+	BatSwing2 = 0.38,
+	BatSwing3 = 0.46,
+	BatJawSwing = 0.38,
+	BatSprintSwing = 0.42,
+	BatLowSwing = 0.40,
 	KnifeStab = 0.18,
 	Punch = 0.16,
 }
 
 local TRAIL_POSES: { [string]: boolean } = {
 	BatSwing = true,
+	BatSwing2 = true,
+	BatSwing3 = true,
+	BatJawSwing = true,
+	BatSprintSwing = true,
+	BatLowSwing = true,
 	KnifeStab = true,
 	KnifeEmoteAttacker = true,
 }
@@ -347,9 +357,27 @@ local function getRuntime(char: Model, hum: Humanoid): CharRuntime
 	return rt
 end
 
+local BAT_VARIANTS: { [string]: boolean } = {
+	BatSwing2 = true,
+	BatSwing3 = true,
+	BatJawSwing = true,
+	BatSprintSwing = true,
+	BatLowSwing = true,
+}
+
 local function animId(name: string): string
 	local ids = Config.Animations :: any
-	return ids[name] or ""
+	local direct = ids[name]
+	if type(direct) == "string" and direct ~= "" then
+		return direct
+	end
+	if BAT_VARIANTS[name] then
+		local fallback = ids.BatSwing
+		if type(fallback) == "string" and fallback ~= "" then
+			return fallback
+		end
+	end
+	return ""
 end
 
 local function playCustomTrack(

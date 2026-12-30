@@ -117,6 +117,8 @@ local function dummy(pos: Vector3, parent: Instance, swingBat: boolean?, rigType
 	if swingBat then
 		model:SetAttribute("Equipped", "Bat")
 		WeaponModels.Attach(model, "Bat")
+		local dummyPoses = { "BatSwing", "BatSwing2", "BatSwing3", "BatJawSwing" }
+		local dummyPoseIdx = 0
 		task.spawn(function()
 			while model.Parent do
 				task.wait(3.2)
@@ -127,7 +129,8 @@ local function dummy(pos: Vector3, parent: Instance, swingBat: boolean?, rigType
 					ds.windToken += 1
 					local tok = ds.windToken
 					ds.winding = { weapon = "Bat", token = tok, endsAt = now + windup }
-					Remotes.Pose:FireAllClients(model, "BatSwing", windup)
+					dummyPoseIdx = (dummyPoseIdx % #dummyPoses) + 1
+					Remotes.Pose:FireAllClients(model, dummyPoses[dummyPoseIdx], windup)
 					task.delay(windup, function()
 						if ds.windToken == tok then
 							ds.winding = nil

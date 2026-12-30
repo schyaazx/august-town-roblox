@@ -15,6 +15,7 @@ return {
 	HitFx = Net.Event("HitFx"), -- (attackerChar, victimChar, damage, kind)
 	Downed = Net.Event("Downed"), -- (isDowned, bleedEndServerTime)
 	OpenShop = Net.Event("OpenShop"), -- (items)
+	TeleportStatus = Net.Event("TeleportStatus"), -- (status: "starting"|"mock"|"failed", title, detail?)
 
 	-- Client -> Server
 	InvAction = Net.Event("InvAction"), -- (action, a, b)
@@ -25,6 +26,8 @@ return {
 	Emote = Net.Event("Emote"), -- (name)
 	RequestRespawn = Net.Event("RequestRespawn"),
 	BackToLobby = Net.Event("BackToLobby"),
+	SwitchServer = Net.Event("SwitchServer"), -- (action: "city"|"lobby"|"place", targetId: number?, label: string?)
 	AdminAction = Net.Event("AdminAction"), -- (command: string, targetUserId: number?)
 	Buy = Net.Function("Buy"), -- (itemId, count) -> (ok, message)
+	GetServers = Net.Function("GetServers"), -- () -> { currentCityId, lobbyPlaceId, mock, canDirectWarp, cities, extraPlaces }
 }

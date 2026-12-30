@@ -50,19 +50,25 @@ function HUD.Init(screen: ScreenGui)
 		Parent = screen,
 	})
 
-	local serverCard = UI.new("Frame", {
+	local serverCard = UI.new("TextButton", {
 		Size = UDim2.new(1, 0, 0, 38),
 		BackgroundColor3 = T.Panel,
 		BackgroundTransparency = 0.12,
+		Text = "",
+		AutoButtonColor = true,
 		Parent = topRight,
 	}, {
 		UI.corner(10),
 		UI.stroke(T.Stroke, 1, 0.25),
 		UI.padding(10),
 	})
+	serverCard.Activated:Connect(function()
+		playUiSound(Config.Sounds.Click, 0.35)
+		ClientState.TogglePanel("servers")
+	end)
 
 	local serverTitle = UI.label({
-		Size = UDim2.new(0.62, 0, 1, 0),
+		Size = UDim2.new(0.68, 0, 1, 0),
 		Text = Config.GameName,
 		TextSize = 14,
 		TextColor3 = T.Text,
@@ -72,7 +78,7 @@ function HUD.Init(screen: ScreenGui)
 	local playerCountLabel = UI.label({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0.38, 0, 1, 0),
+		Size = UDim2.new(0.32, 0, 1, 0),
 		Text = "0/50 คน",
 		TextSize = 13,
 		TextColor3 = T.Green,
@@ -113,14 +119,15 @@ function HUD.Init(screen: ScreenGui)
 
 	local adminTopBtn = makeTopBtn(0, "🛡️ แอดมิน [F2]", "admin", 112)
 	adminTopBtn.Visible = false
-	local invTopBtn = makeTopBtn(1, "🎒 กระเป๋า [I]", "inventory", 104)
-	local emoteTopBtn = makeTopBtn(2, "💃 ท่าทาง [X]", "emote", 102)
-	local menuTopBtn = makeTopBtn(3, "⚙️ เมนู", "menu", 84)
+	local serversTopBtn = makeTopBtn(1, "🌐 เซิร์ฟ [M]", "servers", 96)
+	local invTopBtn = makeTopBtn(2, "🎒 กระเป๋า [I]", "inventory", 104)
+	local emoteTopBtn = makeTopBtn(3, "💃 ท่าทาง [X]", "emote", 102)
+	local menuTopBtn = makeTopBtn(4, "⚙️ เมนู", "menu", 84)
 
 	local function updateAdminVisibility()
 		local isAdmin = LocalPlayer:GetAttribute("IsAdmin") == true
 		adminTopBtn.Visible = isAdmin
-		topRight.Size = UDim2.fromOffset(if isAdmin then 420 else 310, 82)
+		topRight.Size = UDim2.fromOffset(if isAdmin then 522 else 404, 82)
 	end
 	LocalPlayer:GetAttributeChangedSignal("IsAdmin"):Connect(updateAdminVisibility)
 	updateAdminVisibility()
@@ -515,7 +522,7 @@ function HUD.Init(screen: ScreenGui)
 		Name = "MenuModal",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(440, 350),
+		Size = UDim2.fromOffset(450, 396),
 		BackgroundColor3 = T.Panel,
 		Visible = false,
 		ZIndex = 25,
@@ -550,15 +557,16 @@ function HUD.Init(screen: ScreenGui)
 
 	local helpText = table.concat({
 		"• Alt = เปิด/ปิด ShiftLock | Shift ค้าง = วิ่งสปรินต์ | Ctrl หรือ V = ย่อตัว",
-		"• คลิกซ้าย = ตี/แทง | คลิกขวาค้าง = ล็อคเป้า | C = พุ่งหลบ | Z = รำ FiveM",
+		"• คลิกซ้าย = ตี/แทง (ไม้คอมโบ 3 จังหวะ + วิ่ง/หลบ/ย่อตี) | คลิกขวาค้าง = ล็อคเป้า",
+		"• C = พุ่งหลบ | Z = รำ FiveM | X = ท่าทาง",
 		"• 💥 ไม้ตีติด 100 : ยืนหันหน้าประจันกันตรง ๆ ในระยะไม้ = ตีติด 100 ทันที! (มุมอื่นสุ่มติด)",
 		"• 🔪 ปากฉลาม : แทงไว สวนไม้ได้ และมีโอกาสสุ่มติดอีโมทีเดียวสลบ",
-		"• เลข 1-5 : ช่องลัด | I : กระเป๋า | X : ท่าทาง | F2 : แอดมิน (ชุบทั้งเซิร์ฟ)",
+		"• เลข 1-5 : ช่องลัด | I : กระเป๋า | M : ย้ายเซิร์ฟ / วาปข้าม Place | F2 : แอดมิน",
 	}, "\n")
 
 	UI.label({
 		Position = UDim2.fromOffset(0, 38),
-		Size = UDim2.new(1, 0, 1, -104),
+		Size = UDim2.new(1, 0, 1, -150),
 		Text = helpText,
 		TextSize = 13,
 		Font = UI.FontRegular,
@@ -568,6 +576,21 @@ function HUD.Init(screen: ScreenGui)
 		ZIndex = 26,
 		Parent = menuModal,
 	})
+
+	local switchServerBtn = UI.button({
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, -52),
+		Size = UDim2.new(1, 0, 0, 44),
+		BackgroundColor3 = T.Accent2,
+		Text = "🌐 เลือกเซิร์ฟ / วาปไป Place อื่น [M]",
+		TextSize = 14,
+		ZIndex = 26,
+		Parent = menuModal,
+	})
+	switchServerBtn.Activated:Connect(function()
+		playUiSound(Config.Sounds.Click, 0.4)
+		ClientState.SetPanel("servers")
+	end)
 
 	local lobbyBtn = UI.button({
 		AnchorPoint = Vector2.new(0, 1),
@@ -657,6 +680,7 @@ function HUD.Init(screen: ScreenGui)
 		emotePopup.Visible = (p == "emote")
 		menuModal.Visible = (p == "menu")
 		adminTopBtn.BackgroundColor3 = if p == "admin" then T.Accent2 else T.PanelLight
+		serversTopBtn.BackgroundColor3 = if p == "servers" then T.Accent2 else T.PanelLight
 		invTopBtn.BackgroundColor3 = if p == "inventory" then T.Accent else T.PanelLight
 		emoteTopBtn.BackgroundColor3 = if p == "emote" then T.Accent else T.PanelLight
 		menuTopBtn.BackgroundColor3 = if p == "menu" then T.Accent else T.PanelLight

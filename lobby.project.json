@@ -5,7 +5,19 @@
 
     "ReplicatedStorage": {
       "Shared": {
-        "$path": "src/shared"
+        "$className": "Folder",
+        "Config": {
+          "$path": "src/shared/Config.luau"
+        },
+        "Net": {
+          "$path": "src/shared/Net.luau"
+        },
+        "UI": {
+          "$path": "src/shared/UI.luau"
+        },
+        "TeleportUI": {
+          "$path": "src/shared/TeleportUI.luau"
+        }
       }
     },
 

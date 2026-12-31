@@ -1,0 +1,35 @@
+{
+  "name": "AugustDestinationLoader",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedFirst": {
+      "BootLoading": {
+        "$path": "BootLoading.client.luau"
+      }
+    },
+
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "TeleportUI": {
+          "$path": "../src/shared/TeleportUI.luau"
+        }
+      }
+    },
+
+    "ServerScriptService": {
+      "DestPresence": {
+        "$path": "DestPresence.server.luau"
+      }
+    },
+
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "DestLoading": {
+          "$path": "DestLoading.client.luau"
+        }
+      }
+    }
+  }
+}

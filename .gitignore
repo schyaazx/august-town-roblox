@@ -3,5 +3,8 @@
 /*.rbxl.lock
 
 sourcemap.json
+*sourcemap.json
+globalTypes.d.luau
+roblox.yml
 .spannercg/
 *.zip

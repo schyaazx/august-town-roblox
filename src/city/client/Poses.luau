@@ -381,7 +381,7 @@ local function animId(name: string): string
 end
 
 local function playCustomTrack(
-	char: Model,
+	_char: Model,
 	rt: CharRuntime,
 	hum: Humanoid,
 	name: string,

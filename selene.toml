@@ -1,0 +1,18 @@
+std = "roblox"
+
+exclude = [
+	"Packages/**",
+	"ServerPackages/**",
+	"boilerplate/**",
+	"**/BlinkServer.luau",
+	"**/BlinkClient.luau",
+	"**/BlinkTypes.luau",
+]
+
+[lints]
+if_same_then_else = "allow"
+multiple_statements = "allow"
+global_usage = "warn"
+mixed_table = "allow"
+shadowing = "allow"
+unused_variable = "warn"

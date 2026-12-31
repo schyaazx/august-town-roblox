@@ -68,7 +68,7 @@ function HUD.Init(screen: ScreenGui)
 	end)
 
 	local serverTitle = UI.label({
-		Size = UDim2.new(0.68, 0, 1, 0),
+		Size = UDim2.fromScale(0.68, 1),
 		Text = Config.GameName,
 		TextSize = 14,
 		TextColor3 = T.Text,
@@ -78,7 +78,7 @@ function HUD.Init(screen: ScreenGui)
 	local playerCountLabel = UI.label({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0.32, 0, 1, 0),
+		Size = UDim2.fromScale(0.32, 1),
 		Text = "0/50 คน",
 		TextSize = 13,
 		TextColor3 = T.Green,
@@ -268,7 +268,7 @@ function HUD.Init(screen: ScreenGui)
 		})
 		local icon = UI.label({
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0.45, 0),
+			Position = UDim2.fromScale(0.5, 0.45),
 			Size = UDim2.fromOffset(36, 28),
 			Text = "",
 			TextSize = 22,
@@ -726,11 +726,14 @@ function HUD.Init(screen: ScreenGui)
 			downedFrame.Visible = true
 			local remain = math.ceil(ClientState.bleedEnd - Workspace:GetServerTimeNow())
 			if remain > 0 then
-				respawnBtn.Text = "ไปโรงพยาบาลได้ในอีก " .. tostring(remain) .. " วิ"
+				respawnBtn.Text = "ไปโรงพยาบาลได้ในอีก "
+					.. tostring(remain)
+					.. " วิ"
 				respawnBtn.BackgroundColor3 = T.PanelLight
 				respawnBtn.AutoButtonColor = false
 			else
-				respawnBtn.Text = "🏥 ไปโรงพยาบาล [กด H หรือแตะปุ่มนี้]"
+				respawnBtn.Text =
+					"🏥 ไปโรงพยาบาล [กด H หรือแตะปุ่มนี้]"
 				respawnBtn.BackgroundColor3 = T.Red
 				respawnBtn.AutoButtonColor = true
 			end

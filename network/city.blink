@@ -1,0 +1,43 @@
+--!strict
+option ClientOutput = "../src/city/client/BlinkClient.luau"
+option ServerOutput = "../src/city/server/BlinkServer.luau"
+option TypesOutput = "../src/shared/BlinkTypes.luau"
+option Casing = Pascal
+option WriteValidations = true
+option UsePolling = false
+
+event CombatSwingFx {
+	From: Server,
+	Type: Unreliable,
+	Call: SingleAsync,
+	Data: struct {
+		AttackerId: u32,
+		VictimId: u32,
+		Damage: u16,
+		Kind: enum { Hit, Crit, Headshot, Counter, Dodge, EmoteKill },
+	},
+}
+
+event SyncPing {
+	From: Client,
+	Type: Unreliable,
+	Call: SingleAsync,
+	Data: f64,
+}
+
+event SyncPong {
+	From: Server,
+	Type: Unreliable,
+	Call: SingleAsync,
+	Data: f64,
+}
+
+event ServerAnnouncement {
+	From: Server,
+	Type: Reliable,
+	Call: SingleAsync,
+	Data: struct {
+		Message: string(1..200),
+		Level: enum { Info, Good, Warn, Bad },
+	},
+}

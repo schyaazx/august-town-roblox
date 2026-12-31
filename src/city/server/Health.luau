@@ -290,7 +290,13 @@ Remotes.RequestRespawn.OnServerEvent:Connect(function(player)
 	end
 	local bleedEnd = char:GetAttribute("BleedEnd") or 0
 	if now() + 0.5 < bleedEnd then
-		Remotes.Notify:FireClient(player, "ยังไปโรงพยาบาลไม่ได้ รออีก " .. math.ceil(bleedEnd - now()) .. " วิ", "bad")
+		Remotes.Notify:FireClient(
+			player,
+			"ยังไปโรงพยาบาลไม่ได้ รออีก "
+				.. math.ceil(bleedEnd - now())
+				.. " วิ",
+			"bad"
+		)
 		return
 	end
 	if Health.OnRespawnRequest then

@@ -497,7 +497,13 @@ function InventoryUI.Init(screen: ScreenGui)
 	local gridCells: { [number]: TextButton } = {}
 
 	UserInputService.InputChanged:Connect(function(input)
-		if dragFromSlot and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		if
+			dragFromSlot
+			and (
+				input.UserInputType == Enum.UserInputType.MouseMovement
+				or input.UserInputType == Enum.UserInputType.Touch
+			)
+		then
 			dragGhost.Position = UDim2.fromOffset(input.Position.X - 28, input.Position.Y - 28)
 		end
 	end)
@@ -505,7 +511,10 @@ function InventoryUI.Init(screen: ScreenGui)
 		if not dragFromSlot then
 			return
 		end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
 			local src = dragFromSlot
 			dragFromSlot = nil
 			dragGhost.Visible = false
@@ -742,7 +751,9 @@ function InventoryUI.Init(screen: ScreenGui)
 			if slot and def then
 				qc.icon.Text = def.Icon
 				qc.name.Text = def.Name
-				qc.badge.Text = if def.Permanent then "ถาวร" else (tostring(slot.Count) .. "/" .. tostring(def.Stack))
+				qc.badge.Text = if def.Permanent
+					then "ถาวร"
+					else (tostring(slot.Count) .. "/" .. tostring(def.Stack))
 			else
 				qc.icon.Text = ""
 				qc.name.Text = ""
@@ -785,7 +796,11 @@ function InventoryUI.Init(screen: ScreenGui)
 				Parent = gridScroll,
 			}, {
 				UI.corner(8),
-				UI.stroke(if selectedMoney then C.Green else Color3.fromRGB(52, 132, 86), if selectedMoney then 2 else 1.2, 0.15),
+				UI.stroke(
+					if selectedMoney then C.Green else Color3.fromRGB(52, 132, 86),
+					if selectedMoney then 2 else 1.2,
+					0.15
+				),
 			})
 			UI.label({
 				Position = UDim2.fromOffset(0, 4),
@@ -881,7 +896,9 @@ function InventoryUI.Init(screen: ScreenGui)
 				UI.label({
 					Position = UDim2.fromOffset(0, 4),
 					Size = UDim2.new(1, 0, 0, 13),
-					Text = if def.Permanent then "ถาวร" else (tostring(slot.Count) .. "/" .. tostring(def.Stack)),
+					Text = if def.Permanent
+						then "ถาวร"
+						else (tostring(slot.Count) .. "/" .. tostring(def.Stack)),
 					TextSize = 10,
 					TextColor3 = if def.Permanent then C.Gold else C.Sub,
 					TextXAlignment = Enum.TextXAlignment.Center,
@@ -941,7 +958,7 @@ function InventoryUI.Init(screen: ScreenGui)
 			useBtn.Text = "ใช้งาน"
 			useBtn.BackgroundColor3 = Color3.fromRGB(40, 62, 86)
 			useBtn.TextColor3 = C.Sub
-			dropBtn.Visible = (not selectedMoney)
+			dropBtn.Visible = not selectedMoney
 		end
 	end
 

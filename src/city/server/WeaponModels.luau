@@ -73,7 +73,12 @@ local builders: { [string]: () -> Model } = {
 		knob.Parent = model
 		weld(handle, knob, CFrame.new(-0.48, 0, 0))
 
-		local collar = makePart("GripCollar", Vector3.new(0.05, 0.135, 0.135), Color3.fromRGB(18, 18, 20), Enum.Material.SmoothPlastic)
+		local collar = makePart(
+			"GripCollar",
+			Vector3.new(0.05, 0.135, 0.135),
+			Color3.fromRGB(18, 18, 20),
+			Enum.Material.SmoothPlastic
+		)
 		collar.Shape = Enum.PartType.Cylinder
 		collar.Parent = model
 		weld(handle, collar, CFrame.new(0.46, 0, 0))
@@ -114,9 +119,11 @@ local builders: { [string]: () -> Model } = {
 	end,
 	Knife = function()
 		local model = Instance.new("Model")
-		local handle = makePart("Handle", Vector3.new(0.22, 0.6, 0.3), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic)
+		local handle =
+			makePart("Handle", Vector3.new(0.22, 0.6, 0.3), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic)
 		handle.Parent = model
-		local blade = makePart("Blade", Vector3.new(0.06, 1.05, 0.32), Color3.fromRGB(210, 215, 225), Enum.Material.Metal)
+		local blade =
+			makePart("Blade", Vector3.new(0.06, 1.05, 0.32), Color3.fromRGB(210, 215, 225), Enum.Material.Metal)
 		blade.Parent = model
 		weld(handle, blade, CFrame.new(0, 0.82, 0))
 		local guard = makePart("Guard", Vector3.new(0.3, 0.08, 0.5), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)

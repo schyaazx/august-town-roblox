@@ -61,14 +61,8 @@ function MobileControls.Init(screen: ScreenGui)
 	})
 
 	-- ปุ่มหลัก: ตี / แทง
-	local attackBtn = makeCircleBtn(
-		holder,
-		UDim2.new(1, 0, 1, 0),
-		78,
-		"⚔️\nตี",
-		T.Accent,
-		Color3.fromRGB(255, 160, 180)
-	)
+	local attackBtn =
+		makeCircleBtn(holder, UDim2.fromScale(1, 1), 78, "⚔️\nตี", T.Accent, Color3.fromRGB(255, 160, 180))
 	attackBtn.Activated:Connect(function()
 		CombatController.Attack()
 	end)
@@ -80,7 +74,8 @@ function MobileControls.Init(screen: ScreenGui)
 	end)
 
 	-- ปุ่มล็อคเป้า
-	local lockBtn, lockStroke = makeCircleBtn(holder, UDim2.new(1, -4, 1, -88), 56, "🎯\nล็อค", T.Panel, T.Stroke)
+	local lockBtn, lockStroke =
+		makeCircleBtn(holder, UDim2.new(1, -4, 1, -88), 56, "🎯\nล็อค", T.Panel, T.Stroke)
 	lockBtn.Activated:Connect(function()
 		CombatController.ToggleLock()
 	end)
@@ -92,13 +87,15 @@ function MobileControls.Init(screen: ScreenGui)
 	end)
 
 	-- ปุ่มวิ่งสปรินต์ FiveM
-	local runBtn, runStroke = makeCircleBtn(holder, UDim2.new(1, -152, 1, -4), 52, "🏃\nวิ่ง", T.Panel, T.Stroke)
+	local runBtn, runStroke =
+		makeCircleBtn(holder, UDim2.new(1, -152, 1, -4), 52, "🏃\nวิ่ง", T.Panel, T.Stroke)
 	runBtn.Activated:Connect(function()
 		CombatController.ToggleSprint()
 	end)
 
 	-- ปุ่มย่อตัว / ย่อง Stealth FiveM
-	local crouchBtn, crouchStroke = makeCircleBtn(holder, UDim2.new(1, -142, 1, -66), 52, "🧎\nย่อ", T.Panel, T.Stroke)
+	local crouchBtn, crouchStroke =
+		makeCircleBtn(holder, UDim2.new(1, -142, 1, -66), 52, "🧎\nย่อ", T.Panel, T.Stroke)
 	crouchBtn.Activated:Connect(function()
 		CombatController.ToggleCrouch()
 	end)

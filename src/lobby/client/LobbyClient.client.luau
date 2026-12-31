@@ -106,7 +106,7 @@ UI.new("Frame", {
 -- Wrapper กลางจอ (กว้างสูงสุด 1080, ย่ออัตโนมัติบนจอเล็ก)
 local container = UI.new("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 0),
+	Position = UDim2.fromScale(0.5, 0),
 	Size = UDim2.new(0, 1060, 1, 0),
 	BackgroundTransparency = 1,
 	Parent = bg,
@@ -164,7 +164,7 @@ UI.label({
 
 local playerPill = UI.new("Frame", {
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, 0, 0.5, 0),
+	Position = UDim2.fromScale(1, 0.5),
 	Size = UDim2.fromOffset(162, 36),
 	BackgroundColor3 = P.Card,
 	Parent = topBar,
@@ -383,7 +383,7 @@ UI.label({
 -- การ์ด Stats ขวามือ
 local statsCard = UI.new("Frame", {
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, 0, 0.5, 0),
+	Position = UDim2.fromScale(1, 0.5),
 	Size = UDim2.fromOffset(290, 182),
 	BackgroundColor3 = P.Card,
 	BackgroundTransparency = 0.08,
@@ -542,8 +542,22 @@ local function makeModeTab(xScale: number, xOffset: number, icon: string, title:
 	return btn, st, badgeText
 end
 
-local tabTrainBtn, tabTrainStroke, tabTrainBadge = makeModeTab(0, 0, "⚔️", "เทรนนิ่ง", "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", P.Cyan)
-local tabRpBtn, tabRpStroke, tabRpBadge = makeModeTab(0.5, 8, "🏠", "August Roleplay", "เมืองหลัก • โซน RP & ทำงาน", P.Gold)
+local tabTrainBtn, tabTrainStroke, tabTrainBadge = makeModeTab(
+	0,
+	0,
+	"⚔️",
+	"เทรนนิ่ง",
+	"ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+	P.Cyan
+)
+local tabRpBtn, tabRpStroke, tabRpBadge = makeModeTab(
+	0.5,
+	8,
+	"🏠",
+	"August Roleplay",
+	"เมืองหลัก • โซน RP & ทำงาน",
+	P.Gold
+)
 
 -- =========================================================
 -- 4) SORT / HIDE FULL / SEARCH BAR
@@ -609,7 +623,7 @@ local foundCountLabel = UI.label({
 
 local searchInput = UI.new("TextBox", {
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, 0, 0.5, 0),
+	Position = UDim2.fromScale(1, 0.5),
 	Size = UDim2.fromOffset(268, 36),
 	BackgroundColor3 = P.Card,
 	Text = "",
@@ -631,7 +645,7 @@ local searchInput = UI.new("TextBox", {
 -- =========================================================
 local grid = UI.new("Frame", {
 	LayoutOrder = 4,
-	Size = UDim2.new(1, 0, 0, 0),
+	Size = UDim2.fromScale(1, 0),
 	AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundTransparency = 1,
 	Parent = pageScroll,
@@ -672,7 +686,7 @@ local queueModal = UI.new("Frame", {
 
 local qBadge = UI.new("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 0),
+	Position = UDim2.fromScale(0.5, 0),
 	Size = UDim2.fromOffset(156, 26),
 	BackgroundColor3 = Color3.fromRGB(16, 44, 62),
 	ZIndex = 42,
@@ -880,7 +894,12 @@ local rosterScroll = UI.new("ScrollingFrame", {
 })
 
 local function openRoster(city: any)
-	rosterTitle.Text = string.format("รายชื่อผู้เล่น • %s (%d/%d)", city.Name, city.Players + city.Pending, city.Max)
+	rosterTitle.Text = string.format(
+		"รายชื่อผู้เล่น • %s (%d/%d)",
+		city.Name,
+		city.Players + city.Pending,
+		city.Max
+	)
 	for _, ch in rosterScroll:GetChildren() do
 		if ch:IsA("Frame") or ch:IsA("TextLabel") then
 			ch:Destroy()
@@ -1278,11 +1297,13 @@ local function updateFilterChrome()
 	if isTrain then
 		modeStatusText.Text = "● โหมดเทรนนิ่ง เปิดอยู่"
 		modeStatusText.TextColor3 = P.Cyan
-		heroHeadline.Text = "เลือกเซิร์ฟเวอร์เทรนนิ่ง\nที่ต้องการเข้าเล่น"
+		heroHeadline.Text =
+			"เลือกเซิร์ฟเวอร์เทรนนิ่ง\nที่ต้องการเข้าเล่น"
 	else
 		modeStatusText.Text = "● August Roleplay เปิดอยู่"
 		modeStatusText.TextColor3 = P.Gold
-		heroHeadline.Text = "เลือกเซิร์ฟเวอร์ Roleplay\nที่ต้องการเข้าเล่น"
+		heroHeadline.Text =
+			"เลือกเซิร์ฟเวอร์ Roleplay\nที่ต้องการเข้าเล่น"
 	end
 
 	sortIdBtn.BackgroundColor3 = if sortMode == "id" then P.Pink else P.Card
@@ -1292,7 +1313,9 @@ local function updateFilterChrome()
 	sortFreeBtn.BackgroundColor3 = if sortMode == "free" then P.Pink else P.Card
 	sortFreeBtn.TextColor3 = if sortMode == "free" then Color3.fromRGB(20, 8, 16) else P.Sub
 
-	hideFullBtn.Text = if hideFull then "☑ ซ่อนห้องเต็ม" else "☐ ซ่อนห้องเต็ม"
+	hideFullBtn.Text = if hideFull
+		then "☑ ซ่อนห้องเต็ม"
+		else "☐ ซ่อนห้องเต็ม"
 	hideFullBtn.TextColor3 = if hideFull then P.Cyan else P.Text
 end
 
@@ -1326,9 +1349,15 @@ function render(state: any)
 	tabRpBadge.Text = string.format("เปิดอยู่ • %d ห้อง", rpCount)
 
 	if activeCategory == "Training" then
-		heroSub.Text = string.format("%d ห้อง ห้องละ 50 คน • ซ้อมคอมโบและดวล 1v1 ถึง 5v5", trainCount)
+		heroSub.Text = string.format(
+			"%d ห้อง ห้องละ 50 คน • ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+			trainCount
+		)
 	else
-		heroSub.Text = string.format("%d ห้อง ห้องละ 50 คน • เมืองหลัก โซน RP & ทำงานดำได้", rpCount)
+		heroSub.Text = string.format(
+			"%d ห้อง ห้องละ 50 คน • เมืองหลัก โซน RP & ทำงานดำได้",
+			rpCount
+		)
 	end
 
 	local admins = state.adminsOnline or {}
@@ -1382,11 +1411,15 @@ function render(state: any)
 		local pa = a.Players + a.Pending
 		local pb = b.Players + b.Pending
 		if sortMode == "high" then
-			if pa ~= pb then return pa > pb end
+			if pa ~= pb then
+				return pa > pb
+			end
 		elseif sortMode == "free" then
 			local fa = a.Max - pa
 			local fb = b.Max - pb
-			if fa ~= fb then return fa > fb end
+			if fa ~= fb then
+				return fa > fb
+			end
 		end
 		return a.Id < b.Id
 	end)
@@ -1493,11 +1526,13 @@ function render(state: any)
 
 		if mine.teleporting then
 			qTitle.Text = "ถึงคิวแล้ว! กำลังวาปเข้า " .. cName
-			qSub.Text = "กำลังเปิดหน้าโหลดและเชื่อมต่อไปยัง Place ปลายทาง..."
+			qSub.Text =
+				"กำลังเปิดหน้าโหลดและเชื่อมต่อไปยัง Place ปลายทาง..."
 			qCancelBtn.Visible = false
 		else
 			qTitle.Text = "กำลังเข้าเซิร์ฟ " .. cName
-			qSub.Text = "เมื่อถึงคิว ระบบจะวาปไปยัง Place ปลายทางให้อัตโนมัติ"
+			qSub.Text =
+				"เมื่อถึงคิว ระบบจะวาปไปยัง Place ปลายทางให้อัตโนมัติ"
 			qCancelBtn.Visible = true
 		end
 		qPosLabel.Text = string.format("%d / %d", mine.position or 1, mine.total or math.max(1, mine.position or 1))
@@ -1511,34 +1546,50 @@ end
 -- Events ปุ่มกรอง/ค้นหา
 tabTrainBtn.Activated:Connect(function()
 	activeCategory = "Training"
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 tabRpBtn.Activated:Connect(function()
 	activeCategory = "Roleplay"
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 sortIdBtn.Activated:Connect(function()
 	sortMode = "id"
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 sortHighBtn.Activated:Connect(function()
 	sortMode = "high"
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 sortFreeBtn.Activated:Connect(function()
 	sortMode = "free"
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 hideFullBtn.Activated:Connect(function()
 	hideFull = not hideFull
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 searchInput:GetPropertyChangedSignal("Text"):Connect(function()
 	searchText = searchInput.Text or ""
-	if latestState then render(latestState) end
+	if latestState then
+		render(latestState)
+	end
 end)
 bestRoomBtn.Activated:Connect(function()
-	if not latestState then return end
+	if not latestState then
+		return
+	end
 	local best = findBestCity(latestState.cities or {}, activeCategory)
 	if best then
 		JoinRemote:FireServer(best.Id)

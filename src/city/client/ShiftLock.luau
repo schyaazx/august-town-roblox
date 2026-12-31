@@ -25,10 +25,7 @@ function ShiftLock.IsEnabled(): boolean
 end
 
 function ShiftLock.IsActiveLock(): boolean
-	return enabled
-		and not UserInputService.TouchEnabled
-		and ClientState.openPanel == nil
-		and not ClientState.downed
+	return enabled and not UserInputService.TouchEnabled and ClientState.openPanel == nil and not ClientState.downed
 end
 
 function ShiftLock.GetOffsetX(): number
@@ -91,19 +88,12 @@ function ShiftLock.Init(screen: ScreenGui)
 	crosshair = dot
 
 	-- ผูกปุ่ม LeftAlt / RightAlt
-	ContextActionService:BindActionAtPriority(
-		"AugustAltShiftLock",
-		function(_, state)
-			if state == Enum.UserInputState.Begin then
-				ShiftLock.Toggle()
-			end
-			return Enum.ContextActionResult.Sink
-		end,
-		false,
-		Enum.ContextActionPriority.High.Value,
-		Enum.KeyCode.LeftAlt,
-		Enum.KeyCode.RightAlt
-	)
+	ContextActionService:BindActionAtPriority("AugustAltShiftLock", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			ShiftLock.Toggle()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.LeftAlt, Enum.KeyCode.RightAlt)
 
 	-- อัปเดตมุมมองและการหันตัวละครทุกเฟรม
 	RunService.RenderStepped:Connect(function(dt)

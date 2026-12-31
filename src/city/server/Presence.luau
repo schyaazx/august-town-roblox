@@ -22,9 +22,7 @@ local IS_STUDIO = RunService:IsStudio()
 
 local uniqueCity = CityDirectory.GetUniqueCityByPlaceId(game.PlaceId)
 local cityResolved = uniqueCity ~= nil
-local city = uniqueCity
-	or CityDirectory.GetCityConfig(Config.StudioCityId)
-	or Config.Cities[1]
+local city = uniqueCity or CityDirectory.GetCityConfig(Config.StudioCityId) or Config.Cities[1]
 Presence.City = city
 
 local function applyAttributes()
@@ -44,7 +42,13 @@ function Presence.SetCity(newCity: any)
 	Presence.City = newCity
 	applyAttributes()
 	if changed then
-		print("[Presence] อัปเดตตัวตนเซิร์ฟเป็น", city.Name, "(Id:", city.Id, ")")
+		print(
+			"[Presence] อัปเดตตัวตนเซิร์ฟเป็น",
+			city.Name,
+			"(Id:",
+			city.Id,
+			")"
+		)
 	end
 end
 

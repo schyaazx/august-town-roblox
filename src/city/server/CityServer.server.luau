@@ -291,16 +291,34 @@ end
 
 local function doReturnToLobby(player: Player)
 	if CityDirectory.Mock then
-		Remotes.TeleportStatus:FireClient(player, "mock", "หน้าเลือกเซิร์ฟ (Lobby)", "Config.LobbyPlaceId: " .. tostring(Config.LobbyPlaceId))
-		Remotes.Notify:FireClient(player, "[ทดสอบใน Studio] จำลองการกลับ Lobby", "good")
+		Remotes.TeleportStatus:FireClient(
+			player,
+			"mock",
+			"หน้าเลือกเซิร์ฟ (Lobby)",
+			"Config.LobbyPlaceId: " .. tostring(Config.LobbyPlaceId)
+		)
+		Remotes.Notify:FireClient(
+			player,
+			"[ทดสอบใน Studio] จำลองการกลับ Lobby",
+			"good"
+		)
 		return
 	end
 	if Config.LobbyPlaceId == 0 then
-		Remotes.Notify:FireClient(player, "ยังไม่ได้ตั้งค่า Config.LobbyPlaceId ใน Config.luau", "bad")
+		Remotes.Notify:FireClient(
+			player,
+			"ยังไม่ได้ตั้งค่า Config.LobbyPlaceId ใน Config.luau",
+			"bad"
+		)
 		return
 	end
 	PlayerData.Save(player, false)
-	Remotes.TeleportStatus:FireClient(player, "starting", "หน้าเลือกเซิร์ฟ (Lobby)", "กำลังบันทึกข้อมูลและย้ายกลับ Lobby...")
+	Remotes.TeleportStatus:FireClient(
+		player,
+		"starting",
+		"หน้าเลือกเซิร์ฟ (Lobby)",
+		"กำลังบันทึกข้อมูลและย้ายกลับ Lobby..."
+	)
 	local ok, err = CityDirectory.TeleportToLobby({ player })
 	if not ok then
 		local friendly = tostring(err or "กลับ Lobby ไม่สำเร็จ ลองใหม่")
@@ -329,7 +347,11 @@ Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any,
 
 	local char = player.Character
 	if char and char:GetAttribute("Downed") == true and not Admin.IsAdmin(player) then
-		Remotes.Notify:FireClient(player, "ไม่สามารถย้ายเซิร์ฟขณะกำลังสลบได้", "bad")
+		Remotes.Notify:FireClient(
+			player,
+			"ไม่สามารถย้ายเซิร์ฟขณะกำลังสลบได้",
+			"bad"
+		)
 		return
 	end
 
@@ -345,22 +367,39 @@ Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any,
 			return
 		end
 		if targetId == Presence.City.Id then
-			Remotes.Notify:FireClient(player, "คุณอยู่ที่ " .. cfg.Name .. " อยู่แล้ว", "info")
+			Remotes.Notify:FireClient(
+				player,
+				"คุณอยู่ที่ " .. cfg.Name .. " อยู่แล้ว",
+				"info"
+			)
 			return
 		end
 		local placeId = CityDirectory.ResolvePlaceId(cfg)
 		if not CityDirectory.Mock and placeId == 0 then
-			Remotes.Notify:FireClient(player, "ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau", "bad")
+			Remotes.Notify:FireClient(
+				player,
+				"ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau",
+				"bad"
+			)
 			return
 		end
 		if not CityDirectory.TryClaim(targetId, player.UserId) then
-			Remotes.Notify:FireClient(player, cfg.Name .. " เต็มแล้ว กรุณาลองใหม่อีกครั้ง", "bad")
+			Remotes.Notify:FireClient(
+				player,
+				cfg.Name .. " เต็มแล้ว กรุณาลองใหม่อีกครั้ง",
+				"bad"
+			)
 			return
 		end
 		pendingCityClaims[player] = targetId
 		PlayerData.Save(player, false)
 		if not CityDirectory.Mock then
-			Remotes.TeleportStatus:FireClient(player, "starting", cfg.Name, "บันทึกข้อมูลแล้ว กำลังเดินทาง...")
+			Remotes.TeleportStatus:FireClient(
+				player,
+				"starting",
+				cfg.Name,
+				"บันทึกข้อมูลแล้ว กำลังเดินทาง..."
+			)
 		end
 		local ok, err = CityDirectory.Teleport(player, targetId)
 		if ok then
@@ -370,7 +409,11 @@ Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any,
 				then ("PlaceId: " .. tostring(placeId))
 				else "ยังไม่ได้ตั้งค่า Config.CityPlaceId / PlaceId (โหมดทดสอบ Studio)"
 			Remotes.TeleportStatus:FireClient(player, "mock", cfg.Name, detail)
-			Remotes.Notify:FireClient(player, "[ทดสอบใน Studio] จำลองการย้ายไป " .. cfg.Name, "good")
+			Remotes.Notify:FireClient(
+				player,
+				"[ทดสอบใน Studio] จำลองการย้ายไป " .. cfg.Name,
+				"good"
+			)
 			task.delay(2.2, function()
 				releasePendingClaim(player)
 			end)
@@ -378,11 +421,19 @@ Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any,
 			releasePendingClaim(player)
 			local friendly = tostring(err or "ย้ายเซิร์ฟไม่สำเร็จ")
 			Remotes.TeleportStatus:FireClient(player, "failed", cfg.Name, friendly)
-			Remotes.Notify:FireClient(player, "ย้ายเซิร์ฟไม่สำเร็จ: " .. friendly, "bad")
+			Remotes.Notify:FireClient(
+				player,
+				"ย้ายเซิร์ฟไม่สำเร็จ: " .. friendly,
+				"bad"
+			)
 		end
 	elseif action == "place" then
 		if not canDirectWarp(player) then
-			Remotes.Notify:FireClient(player, "คุณไม่มีสิทธิ์วาปตรงด้วย PlaceId", "bad")
+			Remotes.Notify:FireClient(
+				player,
+				"คุณไม่มีสิทธิ์วาปตรงด้วย PlaceId",
+				"bad"
+			)
 			return
 		end
 		local numericId = tonumber(targetId)
@@ -390,7 +441,9 @@ Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any,
 			Remotes.Notify:FireClient(player, "เลข PlaceId ไม่ถูกต้อง", "bad")
 			return
 		end
-		local targetLabel = if type(label) == "string" and label ~= "" then label else ("Place #" .. tostring(numericId))
+		local targetLabel = if type(label) == "string" and label ~= ""
+			then label
+			else ("Place #" .. tostring(numericId))
 		PlayerData.Save(player, false)
 		if not CityDirectory.Mock then
 			Remotes.TeleportStatus:FireClient(player, "starting", targetLabel, "PlaceId: " .. tostring(numericId))
@@ -400,7 +453,11 @@ Remotes.SwitchServer.OnServerEvent:Connect(function(player: Player, action: any,
 			Remotes.Notify:FireClient(player, "กำลังวาปไป " .. targetLabel .. " ...", "good")
 		elseif err == "MOCK" then
 			Remotes.TeleportStatus:FireClient(player, "mock", targetLabel, "PlaceId: " .. tostring(numericId))
-			Remotes.Notify:FireClient(player, "[ทดสอบใน Studio] จำลองการวาปไป " .. targetLabel, "good")
+			Remotes.Notify:FireClient(
+				player,
+				"[ทดสอบใน Studio] จำลองการวาปไป " .. targetLabel,
+				"good"
+			)
 		else
 			local friendly = tostring(err or "วาปไม่สำเร็จ")
 			Remotes.TeleportStatus:FireClient(player, "failed", targetLabel, friendly)
@@ -424,7 +481,11 @@ task.spawn(function()
 		for _, player in Players:GetPlayers() do
 			if PlayerData.Get(player) then
 				Inventory.AddMoney(player, Config.Player.Paycheck)
-				Remotes.Notify:FireClient(player, "ได้รับเงินเดือน $" .. Config.Player.Paycheck, "good")
+				Remotes.Notify:FireClient(
+					player,
+					"ได้รับเงินเดือน $" .. Config.Player.Paycheck,
+					"good"
+				)
 			end
 		end
 	end

@@ -51,7 +51,11 @@ local KIND_STYLE: { [string]: Style } = {
 }
 
 local function burstImpact(char: Model, color: Color3, big: boolean)
-	local targetPart = (char:FindFirstChild("Head") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("HumanoidRootPart")) :: BasePart?
+	local targetPart = (
+		char:FindFirstChild("Head")
+		or char:FindFirstChild("UpperTorso")
+		or char:FindFirstChild("HumanoidRootPart")
+	) :: BasePart?
 	if not targetPart then
 		return
 	end
@@ -180,7 +184,10 @@ function Effects.Init(screen: ScreenGui)
 
 		if victim == LocalPlayer.Character then
 			Effects.Flash(nil, if isLethalSpecial then 0.65 elseif kind == "hit" then 0.28 else 0.48)
-			Effects.Shake(if isLethalSpecial then 1.4 elseif kind == "hit" then 0.35 else 0.85, if isLethalSpecial then 0.4 else 0.22)
+			Effects.Shake(
+				if isLethalSpecial then 1.4 elseif kind == "hit" then 0.35 else 0.85,
+				if isLethalSpecial then 0.4 else 0.22
+			)
 		elseif attacker == LocalPlayer.Character then
 			if isLethalSpecial then
 				Effects.Flash(Color3.fromRGB(255, 210, 80), 0.16)

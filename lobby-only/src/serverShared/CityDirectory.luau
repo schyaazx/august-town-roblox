@@ -66,8 +66,18 @@ local psidCache: { [number]: string } = {}
 
 -- ข้อมูลจำลองสำหรับ Studio (ให้ดูตัวอย่างการ์ดครบทุกสถานะ + ทดสอบคิว/ซ่อนห้องเต็มได้จริง)
 local MOCK_NAMES = {
-	"Selmaya", "NongPloy", "BossTH", "KhaoPun", "MookRP", "BankZa",
-	"IceCream", "TaeKung", "BeamCity", "PoomDev", "FahSai", "OatSniper",
+	"Selmaya",
+	"NongPloy",
+	"BossTH",
+	"KhaoPun",
+	"MookRP",
+	"BankZa",
+	"IceCream",
+	"TaeKung",
+	"BeamCity",
+	"PoomDev",
+	"FahSai",
+	"OatSniper",
 }
 local MOCK_IDS = { 1, 2, 3, 156, 261, 312, 415, 502, 608, 709, 821, 914 }
 
@@ -172,7 +182,11 @@ end
 function CityDirectory.FormatTeleportError(result: Enum.TeleportResult?, raw: string?): string
 	local msg = tostring(raw or "")
 	local lower = string.lower(msg)
-	if result == Enum.TeleportResult.Unauthorized or string.find(lower, "unauthorized", 1, true) or string.find(lower, "third party", 1, true) then
+	if
+		result == Enum.TeleportResult.Unauthorized
+		or string.find(lower, "unauthorized", 1, true)
+		or string.find(lower, "third party", 1, true)
+	then
 		return "วาปข้าม Place ไม่ได้รับอนุญาต — กรุณาเปิด Allow Third Party Teleports ใน Game Settings > Security"
 	elseif result == Enum.TeleportResult.GameFull or string.find(lower, "full", 1, true) then
 		return "เซิร์ฟปลายทางเต็ม กรุณาลองใหม่อีกครั้ง"
@@ -551,7 +565,10 @@ function CityDirectory.Teleport(player: Player, cityId: number): (boolean, strin
 	end
 	local placeId = CityDirectory.ResolvePlaceId(cfg)
 	if placeId == 0 then
-		return false, "ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau (ใส่ Config.CityPlaceId หรือ Cities.PlaceId)"
+		return false,
+			"ยังไม่ได้ใส่ PlaceId ของ "
+				.. cfg.Name
+				.. " ใน Config.luau (ใส่ Config.CityPlaceId หรือ Cities.PlaceId)"
 	end
 
 	local mode: any = (cfg :: any).UseReservedServer
@@ -564,9 +581,15 @@ function CityDirectory.Teleport(player: Player, cityId: number): (boolean, strin
 		accessCode = CityDirectory.GetAccessCode(cityId)
 		if not accessCode then
 			if mode == true then
-				return false, "สร้างห้อง Reserved Server ไม่สำเร็จ (ตรวจสอบว่า PlaceId อยู่ใน Experience เดียวกัน)"
+				return false,
+					"สร้างห้อง Reserved Server ไม่สำเร็จ (ตรวจสอบว่า PlaceId อยู่ใน Experience เดียวกัน)"
 			end
-			warn("[CityDirectory] Fallback เป็น Teleport ปกติสำหรับ", cfg.Name, "placeId:", placeId)
+			warn(
+				"[CityDirectory] Fallback เป็น Teleport ปกติสำหรับ",
+				cfg.Name,
+				"placeId:",
+				placeId
+			)
 		end
 	end
 

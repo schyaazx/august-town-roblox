@@ -52,7 +52,9 @@ function NameTags.Attach(player: Player, char: Model)
 	gui.Parent = head
 
 	local function update()
-		status.Text = if char:GetAttribute("Downed") then "☠ ล้ม — ต้องการความช่วยเหลือ" else ""
+		status.Text = if char:GetAttribute("Downed")
+			then "☠ ล้ม — ต้องการความช่วยเหลือ"
+			else ""
 	end
 	char:GetAttributeChangedSignal("Downed"):Connect(update)
 	update()

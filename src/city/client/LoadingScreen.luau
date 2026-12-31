@@ -96,7 +96,12 @@ function LoadingScreen.Run(cityScreenGui: ScreenGui)
 			task.wait(0.08)
 		end
 		local pct = 25 + math.floor((b / batches) * 43)
-		TeleportUI.SetProgress(pct, if b < 4 then "กำลังโหลดแผนที่และอนิเมชัน..." else "กำลังเตรียมทรัพยากรในเมือง...")
+		TeleportUI.SetProgress(
+			pct,
+			if b < 4
+				then "กำลังโหลดแผนที่และอนิเมชัน..."
+				else "กำลังเตรียมทรัพยากรในเมือง..."
+		)
 	end
 
 	-- ขั้น 3: รอตัวละคร + Stream พื้นที่รอบตัวผู้เล่น (รองรับจุดเกิดล่าสุด เช่น โรงพยาบาล)
@@ -104,7 +109,10 @@ function LoadingScreen.Run(cityScreenGui: ScreenGui)
 	local lp = Players.LocalPlayer
 	local charStart = os.clock()
 	local char = lp.Character
-	while (not char or not char:FindFirstChild("HumanoidRootPart") or not char:FindFirstChildOfClass("Humanoid")) and os.clock() - charStart < 8.0 do
+	while
+		(not char or not char:FindFirstChild("HumanoidRootPart") or not char:FindFirstChildOfClass("Humanoid"))
+		and os.clock() - charStart < 8.0
+	do
 		task.wait(0.1)
 		char = lp.Character
 	end
@@ -112,7 +120,10 @@ function LoadingScreen.Run(cityScreenGui: ScreenGui)
 	if char then
 		local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
-			TeleportUI.SetProgress(88, "กำลังจัดเตรียมพื้นที่รอบตัว...")
+			TeleportUI.SetProgress(
+				88,
+				"กำลังจัดเตรียมพื้นที่รอบตัว..."
+			)
 			pcall(function()
 				Workspace:RequestStreamAroundAsync(root.Position, 3)
 			end)

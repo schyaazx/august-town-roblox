@@ -246,7 +246,11 @@ function Combat.ExecuteKnifeEmote(player: Player, char: Model, target: Model, de
 	if isCounter then
 		Remotes.Notify:FireClient(player, "🔪 สุ่มติดอีโมสวนไม้!", "good")
 	else
-		Remotes.Notify:FireClient(player, "🔪 สุ่มติดอีโม! ทีเดียวสลบ!", "good")
+		Remotes.Notify:FireClient(
+			player,
+			"🔪 สุ่มติดอีโม! ทีเดียวสลบ!",
+			"good"
+		)
 	end
 	if tKey:IsA("Player") then
 		Remotes.Notify:FireClient(tKey, "🔪 โดนปากฉลามแทงติดอีโม!", "bad")
@@ -422,9 +426,7 @@ function Combat.ResolveHit(
 	-- 2) ไม้: ยืนหันหน้าประจันกันแบบในรูป = ตีติด 100 ทันที / มุมอื่น = สุ่มเอา
 	if def.HeadshotOneShot then
 		local faceToFace = isFaceToFace(root, tRoot, flatDist, def)
-		local randChance = if usedRam
-			then (def.HeadshotRandomRamChance or 0.22)
-			else (def.HeadshotRandomChance or 0.14)
+		local randChance = if usedRam then (def.HeadshotRandomRamChance or 0.22) else (def.HeadshotRandomChance or 0.14)
 
 		if faceToFace or rng:NextNumber() < randChance then
 			ts.winding = nil
@@ -480,12 +482,20 @@ function Combat.ResolveHit(
 	end
 	knockback(target, root, if kind == "hit" then 10 else 26)
 
-	Health.PlaySound(tRoot, if kind == "hit" then Config.Sounds.Hit else Config.Sounds.Crit, if kind == "hit" then 0.7 else 1)
+	Health.PlaySound(
+		tRoot,
+		if kind == "hit" then Config.Sounds.Hit else Config.Sounds.Crit,
+		if kind == "hit" then 0.7 else 1
+	)
 	Remotes.HitFx:FireAllClients(char, target, dealt, kind)
 	if kind == "counter" then
 		Remotes.Notify:FireClient(player, "⚡ สวนไม้สำเร็จ!", "good")
 		if tKey:IsA("Player") then
-			Remotes.Notify:FireClient(tKey, "⚡ โดนแทงสวนจังหวะง้างไม้!", "bad")
+			Remotes.Notify:FireClient(
+				tKey,
+				"⚡ โดนแทงสวนจังหวะง้างไม้!",
+				"bad"
+			)
 		end
 	end
 end

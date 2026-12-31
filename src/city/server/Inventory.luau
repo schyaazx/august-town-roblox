@@ -345,7 +345,11 @@ function Inventory.Drop(player: Player, slotIndex: number, count: number?)
 			Inventory.Unequip(player)
 		end
 	end
-	Inventory.Notify(player, string.format("ทิ้ง %s x%d แล้ว", if def then def.Name else droppedId, qty), "info")
+	Inventory.Notify(
+		player,
+		string.format("ทิ้ง %s x%d แล้ว", if def then def.Name else droppedId, qty),
+		"info"
+	)
 	Inventory.Sync(player)
 end
 
@@ -361,13 +365,21 @@ function Inventory.Give(player: Player, targetUserId: number, what: any, amount:
 	end
 	local target = Players:GetPlayerByUserId(targetUserId)
 	if not target or target == player or not target.Character or not Health.IsAlive(target.Character) then
-		Inventory.Notify(player, "ไม่พบผู้เล่นปลายทางในระยะใกล้", "bad")
+		Inventory.Notify(
+			player,
+			"ไม่พบผู้เล่นปลายทางในระยะใกล้",
+			"bad"
+		)
 		return
 	end
 	local rA = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local rB = target.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not rA or not rB or (rA.Position - rB.Position).Magnitude > 22 then
-		Inventory.Notify(player, "ผู้เล่นอยู่ไกลเกินไป (ต้องอยู่ใกล้กันไม่เกิน 20 ม.)", "bad")
+		Inventory.Notify(
+			player,
+			"ผู้เล่นอยู่ไกลเกินไป (ต้องอยู่ใกล้กันไม่เกิน 20 ม.)",
+			"bad"
+		)
 		return
 	end
 	if not getAllowReceive(target) then
@@ -384,8 +396,16 @@ function Inventory.Give(player: Player, targetUserId: number, what: any, amount:
 		data.Money -= qty
 		Inventory.AddMoney(target, qty)
 		Inventory.Sync(player)
-		Inventory.Notify(player, string.format("ส่งเงิน $%d ให้ %s แล้ว", qty, target.DisplayName), "good")
-		Inventory.Notify(target, string.format("ได้รับเงิน $%d จาก %s", qty, player.DisplayName), "good")
+		Inventory.Notify(
+			player,
+			string.format("ส่งเงิน $%d ให้ %s แล้ว", qty, target.DisplayName),
+			"good"
+		)
+		Inventory.Notify(
+			target,
+			string.format("ได้รับเงิน $%d จาก %s", qty, player.DisplayName),
+			"good"
+		)
 		return
 	end
 
@@ -400,7 +420,11 @@ function Inventory.Give(player: Player, targetUserId: number, what: any, amount:
 	local def = ItemDefs[slot.Id]
 	qty = math.clamp(qty, 1, slot.Count)
 	if not Inventory.CanAdd(target, slot.Id, qty) then
-		Inventory.Notify(player, "กระเป๋าของ " .. target.DisplayName .. " เต็มแล้ว", "bad")
+		Inventory.Notify(
+			player,
+			"กระเป๋าของ " .. target.DisplayName .. " เต็มแล้ว",
+			"bad"
+		)
 		return
 	end
 
@@ -415,8 +439,16 @@ function Inventory.Give(player: Player, targetUserId: number, what: any, amount:
 	Inventory.AddItem(target, itemId, qty)
 	Inventory.Sync(player)
 	local label = if def then def.Name else itemId
-	Inventory.Notify(player, string.format("ส่ง %s x%d ให้ %s แล้ว", label, qty, target.DisplayName), "good")
-	Inventory.Notify(target, string.format("ได้รับ %s x%d จาก %s", label, qty, player.DisplayName), "good")
+	Inventory.Notify(
+		player,
+		string.format("ส่ง %s x%d ให้ %s แล้ว", label, qty, target.DisplayName),
+		"good"
+	)
+	Inventory.Notify(
+		target,
+		string.format("ได้รับ %s x%d จาก %s", label, qty, player.DisplayName),
+		"good"
+	)
 end
 
 -- ======================== Remote ========================

@@ -112,13 +112,7 @@ function UI.formatNumber(n: number): string
 	return formatted
 end
 
-function UI.circularGauge(
-	sizePx: number,
-	thicknessPx: number,
-	bgColor: Color3,
-	trackColor: Color3,
-	fillColor: Color3
-)
+function UI.circularGauge(sizePx: number, thicknessPx: number, bgColor: Color3, trackColor: Color3, fillColor: Color3)
 	local root = UI.new("Frame", {
 		Size = UDim2.fromOffset(sizePx, sizePx),
 		BackgroundColor3 = trackColor,

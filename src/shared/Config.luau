@@ -33,24 +33,165 @@ Config.TrainingPlaceId = 0
 -- UseReservedServer: "auto" (แนะนำ) | true (บังคับห้องส่วนตัวประจำเซิร์ฟ) | false (เซิร์ฟสาธารณะตรง ๆ)
 Config.Cities = {
 	-- โหมดเทรนนิ่ง
-	{ Id = 1, Name = "ห้อง #1", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 2, Name = "ห้อง #2", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 3, Name = "ห้อง #3", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 4, Name = "ห้อง #4", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 5, Name = "ห้อง #5", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{
+		Id = 1,
+		Name = "ห้อง #1",
+		Category = "Training",
+		Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 2,
+		Name = "ห้อง #2",
+		Category = "Training",
+		Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 3,
+		Name = "ห้อง #3",
+		Category = "Training",
+		Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 4,
+		Name = "ห้อง #4",
+		Category = "Training",
+		Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 5,
+		Name = "ห้อง #5",
+		Category = "Training",
+		Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
 
 	-- โหมด Roleplay
-	{ Id = 101, Name = "RP #01", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 102, Name = "RP #02", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 103, Name = "RP #03", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 104, Name = "RP #04", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 105, Name = "RP #05", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 106, Name = "RP #06", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 107, Name = "RP #07", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 108, Name = "RP #08", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 109, Name = "RP #09", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 110, Name = "RP #10", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-} :: { { Id: number, Name: string, Category: string?, Tag: string?, Description: string, PlaceId: number, MaxPlayers: number, UseReservedServer: (string | boolean)? } }
+	{
+		Id = 101,
+		Name = "RP #01",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 102,
+		Name = "RP #02",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 103,
+		Name = "RP #03",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 104,
+		Name = "RP #04",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 105,
+		Name = "RP #05",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 106,
+		Name = "RP #06",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 107,
+		Name = "RP #07",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 108,
+		Name = "RP #08",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 109,
+		Name = "RP #09",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+	{
+		Id = 110,
+		Name = "RP #10",
+		Category = "Roleplay",
+		Tag = "ทำงานดำได้",
+		Description = "เมืองหลัก • โซน RP & ทำงาน",
+		PlaceId = 0,
+		MaxPlayers = 50,
+		UseReservedServer = "auto",
+	},
+} :: {
+	{
+		Id: number,
+		Name: string,
+		Category: string?,
+		Tag: string?,
+		Description: string,
+		PlaceId: number,
+		MaxPlayers: number,
+		UseReservedServer: (string | boolean)?,
+	}
+}
 
 -- รายชื่อ Place พิเศษเพิ่มเติม (เช่น แมพย่อย / กิจกรรม / เมืองใหม่)
 -- ตัวอย่าง: { { Name = "สนามประลอง", Description = "โหมด 1v1", PlaceId = 123456789 } }
@@ -88,8 +229,8 @@ Config.Queue = {
 	MinDisplaySeconds = 1.4, -- โชว์หน้า Queue System อย่างน้อยกี่วิเพื่อให้เห็นคิวและกด Cancel ได้
 }
 
--- ข้อมูลผู้เล่น
-Config.DataStoreName = "SaimaiPlayerData_v1"
+-- ข้อมูลผู้เล่น (ProfileStore)
+Config.DataStoreName = "AugustPlayerData_PS_v1"
 
 Config.Player = {
 	MaxHealth = 100,

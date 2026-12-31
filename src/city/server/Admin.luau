@@ -81,14 +81,30 @@ Admin.Commands = {
 				reviveFull(p)
 				count += 1
 				if p ~= admin then
-					Remotes.Notify:FireClient(p, "⚡ แอดมิน " .. admin.DisplayName .. " ชุบทั้งเซิร์ฟแล้ว!", "good")
+					Remotes.Notify:FireClient(
+						p,
+						"⚡ แอดมิน "
+							.. admin.DisplayName
+							.. " ชุบทั้งเซิร์ฟแล้ว!",
+						"good"
+					)
 				end
 			end
 		end
 		if count > 0 then
-			Remotes.Notify:FireClient(admin, "💚 ชุบผู้เล่นทั้งเซิร์ฟแล้ว (" .. tostring(count) .. " คน)", "good")
+			Remotes.Notify:FireClient(
+				admin,
+				"💚 ชุบผู้เล่นทั้งเซิร์ฟแล้ว ("
+					.. tostring(count)
+					.. " คน)",
+				"good"
+			)
 		else
-			Remotes.Notify:FireClient(admin, "ไม่มีผู้เล่นที่สลบอยู่ในตอนนี้", "info")
+			Remotes.Notify:FireClient(
+				admin,
+				"ไม่มีผู้เล่นที่สลบอยู่ในตอนนี้",
+				"info"
+			)
 		end
 	end,
 
@@ -101,23 +117,41 @@ Admin.Commands = {
 				Health.SetArmor(p, Config.Player.MaxArmor)
 				count += 1
 				if p ~= admin then
-					Remotes.Notify:FireClient(p, "❤️ แอดมินรีเลือดและเกราะเต็มทั้งเซิร์ฟ!", "good")
+					Remotes.Notify:FireClient(
+						p,
+						"❤️ แอดมินรีเลือดและเกราะเต็มทั้งเซิร์ฟ!",
+						"good"
+					)
 				end
 			end
 		end
-		Remotes.Notify:FireClient(admin, "❤️ รีเลือด+เกราะทั้งเซิร์ฟแล้ว (" .. tostring(count) .. " คน)", "good")
+		Remotes.Notify:FireClient(
+			admin,
+			"❤️ รีเลือด+เกราะทั้งเซิร์ฟแล้ว ("
+				.. tostring(count)
+				.. " คน)",
+			"good"
+		)
 	end,
 
 	-- ชุบรายคน
 	RevivePlayer = function(admin: Player, target: Player?)
 		if not target or not target.Character then
-			Remotes.Notify:FireClient(admin, "ไม่พบตัวผู้เล่นเป้าหมาย", "bad")
+			Remotes.Notify:FireClient(
+				admin,
+				"ไม่พบตัวผู้เล่นเป้าหมาย",
+				"bad"
+			)
 			return
 		end
 		reviveFull(target)
 		Remotes.Notify:FireClient(admin, "💚 ชุบ " .. target.DisplayName .. " แล้ว", "good")
 		if target ~= admin then
-			Remotes.Notify:FireClient(target, "⚡ แอดมิน " .. admin.DisplayName .. " ชุบคุณแล้ว!", "good")
+			Remotes.Notify:FireClient(
+				target,
+				"⚡ แอดมิน " .. admin.DisplayName .. " ชุบคุณแล้ว!",
+				"good"
+			)
 		end
 	end,
 }

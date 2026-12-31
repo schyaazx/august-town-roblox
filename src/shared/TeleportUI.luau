@@ -94,9 +94,18 @@ local function ensureGui(): ScreenGui
 
 	-- จุดดาวละอองบาง ๆ
 	local starCoords = {
-		{ 0.14, 0.22, 3 }, { 0.22, 0.68, 2 }, { 0.34, 0.16, 2 }, { 0.41, 0.74, 3 },
-		{ 0.58, 0.12, 3 }, { 0.66, 0.28, 2 }, { 0.77, 0.62, 3 }, { 0.86, 0.24, 2 },
-		{ 0.91, 0.75, 2 }, { 0.11, 0.54, 2 }, { 0.72, 0.18, 2 }, { 0.48, 0.20, 2 },
+		{ 0.14, 0.22, 3 },
+		{ 0.22, 0.68, 2 },
+		{ 0.34, 0.16, 2 },
+		{ 0.41, 0.74, 3 },
+		{ 0.58, 0.12, 3 },
+		{ 0.66, 0.28, 2 },
+		{ 0.77, 0.62, 3 },
+		{ 0.86, 0.24, 2 },
+		{ 0.91, 0.75, 2 },
+		{ 0.11, 0.54, 2 },
+		{ 0.72, 0.18, 2 },
+		{ 0.48, 0.20, 2 },
 	}
 	for idx, sc in starCoords do
 		local dot = Instance.new("Frame")
@@ -122,7 +131,7 @@ local function ensureGui(): ScreenGui
 
 	local emblemWrap = Instance.new("Frame")
 	emblemWrap.AnchorPoint = Vector2.new(0.5, 0)
-	emblemWrap.Position = UDim2.new(0.5, 0, 0, 0)
+	emblemWrap.Position = UDim2.fromScale(0.5, 0)
 	emblemWrap.Size = UDim2.fromOffset(82, 82)
 	emblemWrap.BackgroundTransparency = 1
 	emblemWrap.Parent = center
@@ -346,15 +355,23 @@ local function ensureGui(): ScreenGui
 		task.spawn(function()
 			while true do
 				if activeGui and activeGui.Enabled and ringPulseRef then
-					local tw1 = TweenService:Create(ringPulseRef, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-						Size = UDim2.fromOffset(92, 92),
-					})
+					local tw1 = TweenService:Create(
+						ringPulseRef,
+						TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+						{
+							Size = UDim2.fromOffset(92, 92),
+						}
+					)
 					tw1:Play()
 					task.wait(1.1)
 					if activeGui and activeGui.Enabled and ringPulseRef then
-						local tw2 = TweenService:Create(ringPulseRef, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-							Size = UDim2.fromOffset(80, 80),
-						})
+						local tw2 = TweenService:Create(
+							ringPulseRef,
+							TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+							{
+								Size = UDim2.fromOffset(80, 80),
+							}
+						)
 						tw2:Play()
 					end
 					task.wait(1.1)
@@ -392,9 +409,10 @@ function TeleportUI.SetProgress(percent: number, statusText: string?, subtitle: 
 		if barTween then
 			barTween:Cancel()
 		end
-		barTween = TweenService:Create(barFillRef, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Size = UDim2.fromScale(pct / 100, 1),
-		})
+		barTween =
+			TweenService:Create(barFillRef, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.fromScale(pct / 100, 1),
+			})
 		barTween:Play()
 	end
 	gui.Enabled = true
@@ -415,19 +433,45 @@ function TeleportUI.Show(targetName: string, subtitle: string?, isMockPreview: b
 	if isMockPreview then
 		task.spawn(function()
 			task.wait(0.75)
-			if mockToken ~= myToken then return end
-			TeleportUI.SetProgress(24, "กำลังตรวจสอบข้อมูลผู้เล่น...", subtitle or "[โหมดจำลอง Studio]")
+			if mockToken ~= myToken then
+				return
+			end
+			TeleportUI.SetProgress(
+				24,
+				"กำลังตรวจสอบข้อมูลผู้เล่น...",
+				subtitle or "[โหมดจำลอง Studio]"
+			)
 			task.wait(0.55)
-			if mockToken ~= myToken then return end
-			TeleportUI.SetProgress(58, "กำลังโหลดแผนที่และอนิเมชัน...", subtitle or "[โหมดจำลอง Studio]")
+			if mockToken ~= myToken then
+				return
+			end
+			TeleportUI.SetProgress(
+				58,
+				"กำลังโหลดแผนที่และอนิเมชัน...",
+				subtitle or "[โหมดจำลอง Studio]"
+			)
 			task.wait(0.55)
-			if mockToken ~= myToken then return end
-			TeleportUI.SetProgress(82, "กำลังเตรียมตัวละคร...", subtitle or "[โหมดจำลอง Studio]")
+			if mockToken ~= myToken then
+				return
+			end
+			TeleportUI.SetProgress(
+				82,
+				"กำลังเตรียมตัวละคร...",
+				subtitle or "[โหมดจำลอง Studio]"
+			)
 			task.wait(0.5)
-			if mockToken ~= myToken then return end
-			TeleportUI.SetProgress(100, "พร้อมเข้าสู่เมือง! [ทดสอบ Studio]", subtitle or "")
+			if mockToken ~= myToken then
+				return
+			end
+			TeleportUI.SetProgress(
+				100,
+				"พร้อมเข้าสู่เมือง! [ทดสอบ Studio]",
+				subtitle or ""
+			)
 			task.wait(0.55)
-			if mockToken ~= myToken then return end
+			if mockToken ~= myToken then
+				return
+			end
 			TeleportUI.Hide()
 		end)
 	end

@@ -181,7 +181,12 @@ local function doTeleport(player: Player, state: QueueState)
 
 	local placeId = CityDirectory.ResolvePlaceId(cfg)
 	if not CityDirectory.Mock and placeId ~= 0 then
-		TeleportStateRemote:FireClient(player, "starting", cfg.Name, "กำลังเชื่อมต่อเข้าสู่เซิร์ฟเวอร์...")
+		TeleportStateRemote:FireClient(
+			player,
+			"starting",
+			cfg.Name,
+			"กำลังเชื่อมต่อเข้าสู่เซิร์ฟเวอร์..."
+		)
 	end
 
 	local ok, err = CityDirectory.Teleport(player, state.cityId)
@@ -195,7 +200,12 @@ local function doTeleport(player: Player, state: QueueState)
 			then ("PlaceId: " .. tostring(placeId))
 			else "โหมดทดสอบ Studio (ตั้งค่า Config.CityPlaceId เพื่อวาปจริง)"
 		TeleportStateRemote:FireClient(player, "mock", cfg.Name, detail)
-		notice(player, "[ทดสอบใน Studio] ถึงคิวแล้ว! กำลังจำลองหน้าโหลดไป " .. cfg.Name, "success")
+		notice(
+			player,
+			"[ทดสอบใน Studio] ถึงคิวแล้ว! กำลังจำลองหน้าโหลดไป "
+				.. cfg.Name,
+			"success"
+		)
 		task.delay(2.4, function()
 			CityDirectory.ReleaseClaim(state.cityId, player.UserId)
 			if queued[player] == state then
@@ -226,7 +236,13 @@ local function doTeleport(player: Player, state: QueueState)
 	if queued[player] == state and player.Parent then
 		state.teleporting = false
 		QueueService.Set(state.cityId, player.UserId, state.sortKey)
-		notice(player, "เข้าเซิร์ฟไม่สำเร็จ: " .. friendly .. " (ยังอยู่ในคิว)", "error")
+		notice(
+			player,
+			"เข้าเซิร์ฟไม่สำเร็จ: "
+				.. friendly
+				.. " (ยังอยู่ในคิว)",
+			"error"
+		)
 		StateRemote:FireClient(player, buildState(player))
 	end
 end
@@ -335,7 +351,13 @@ JoinRemote.OnServerEvent:Connect(function(player: Player, cityId: any)
 
 	local placeId = CityDirectory.ResolvePlaceId(cfg)
 	if not CityDirectory.Mock and placeId == 0 then
-		notice(player, "ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau (ใส่ Config.CityPlaceId)", "error")
+		notice(
+			player,
+			"ยังไม่ได้ใส่ PlaceId ของ "
+				.. cfg.Name
+				.. " ใน Config.luau (ใส่ Config.CityPlaceId)",
+			"error"
+		)
 		return
 	end
 
@@ -351,7 +373,11 @@ JoinRemote.OnServerEvent:Connect(function(player: Player, cityId: any)
 	queued[player] = state
 	if not QueueService.Set(cityId, player.UserId, state.sortKey) then
 		queued[player] = nil
-		notice(player, "เข้าคิวไม่สำเร็จ ลองใหม่อีกครั้ง", "error")
+		notice(
+			player,
+			"เข้าคิวไม่สำเร็จ ลองใหม่อีกครั้ง",
+			"error"
+		)
 		return
 	end
 
@@ -375,7 +401,13 @@ LeaveRemote.OnServerEvent:Connect(function(player: Player)
 	if state and not state.teleporting then
 		local cfg = CityDirectory.GetCityConfig(state.cityId)
 		leaveQueue(player)
-		notice(player, "ยกเลิกการเข้า " .. (if cfg then cfg.Name else "เซิร์ฟ") .. " แล้ว", "info")
+		notice(
+			player,
+			"ยกเลิกการเข้า "
+				.. (if cfg then cfg.Name else "เซิร์ฟ")
+				.. " แล้ว",
+			"info"
+		)
 		StateRemote:FireClient(player, buildState(player))
 	end
 end)
@@ -424,7 +456,11 @@ DirectWarpRemote.OnServerEvent:Connect(function(player: Player, placeId: any, la
 		notice(player, "กำลังวาปไป " .. targetLabel .. " ...", "success")
 	elseif err == "MOCK" then
 		TeleportStateRemote:FireClient(player, "mock", targetLabel, "PlaceId: " .. tostring(numericId))
-		notice(player, "[ทดสอบใน Studio] จำลองการวาปไป " .. targetLabel, "success")
+		notice(
+			player,
+			"[ทดสอบใน Studio] จำลองการวาปไป " .. targetLabel,
+			"success"
+		)
 	else
 		local friendly = tostring(err)
 		TeleportStateRemote:FireClient(player, "failed", targetLabel, friendly)
@@ -440,8 +476,19 @@ TeleportService.TeleportInitFailed:Connect(function(player: Player, result, mess
 		CityDirectory.ReleaseClaim(state.cityId, player.UserId)
 		state.teleporting = false
 		QueueService.Set(state.cityId, player.UserId, state.sortKey)
-		TeleportStateRemote:FireClient(player, "failed", if cfg then cfg.Name else "เซิร์ฟปลายทาง", friendly)
-		notice(player, "Teleport ล้มเหลว: " .. friendly .. " (กลับเข้าคิวตำแหน่งเดิม)", "error")
+		TeleportStateRemote:FireClient(
+			player,
+			"failed",
+			if cfg then cfg.Name else "เซิร์ฟปลายทาง",
+			friendly
+		)
+		notice(
+			player,
+			"Teleport ล้มเหลว: "
+				.. friendly
+				.. " (กลับเข้าคิวตำแหน่งเดิม)",
+			"error"
+		)
 		StateRemote:FireClient(player, buildState(player))
 	else
 		TeleportStateRemote:FireClient(player, "failed", "Place ปลายทาง", friendly)
@@ -474,5 +521,7 @@ Players.PlayerAdded:Connect(function(player)
 end)
 
 if CityDirectory.Mock then
-	print("[Lobby] Studio Server Portal mode: 5 ห้องเทรนนิ่ง + 10 ห้อง RP พร้อมทดสอบคิวและหน้าโหลด 0%->100%")
+	print(
+		"[Lobby] Studio Server Portal mode: 5 ห้องเทรนนิ่ง + 10 ห้อง RP พร้อมทดสอบคิวและหน้าโหลด 0%->100%"
+	)
 end

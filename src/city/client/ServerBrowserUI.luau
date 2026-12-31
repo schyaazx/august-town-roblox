@@ -284,7 +284,9 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 		local tok = pendingToken
 		pendingCityId = city.Id
 		queueStrip.Visible = true
-		queueStripText.Text = "QUEUE SYSTEM • กำลังเข้า " .. tostring(city.Name) .. " (คิวที่ 1/1)"
+		queueStripText.Text = "QUEUE SYSTEM • กำลังเข้า "
+			.. tostring(city.Name)
+			.. " (คิวที่ 1/1)"
 		render()
 		task.delay(1.1, function()
 			if pendingToken ~= tok then
@@ -313,7 +315,9 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 		warpRow.Visible = (lastData.canDirectWarp == true)
 		local bottomH = 128 + (if warpRow.Visible then 46 else 0) + (if queueStrip.Visible then 42 else 0)
 		scroll.Size = UDim2.new(1, 0, 1, -bottomH)
-		infoLbl.Text = if isMock then "โหมด Studio • ข้อมูลจำลอง" else "บันทึกข้อมูลอัตโนมัติก่อนวาป"
+		infoLbl.Text = if isMock
+			then "โหมด Studio • ข้อมูลจำลอง"
+			else "บันทึกข้อมูลอัตโนมัติก่อนวาป"
 
 		local currentId = lastData.currentCityId
 		local order = 0
@@ -328,7 +332,11 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 			local maxP = math.max(1, city.Max or 50)
 			local ratio = players / maxP
 			local full = players >= maxP
-			local color = if full then P.Red elseif ratio >= 0.8 then P.Pink elseif ratio >= 0.55 then P.Purple else P.Cyan
+			local color = if full
+				then P.Red
+				elseif ratio >= 0.8 then P.Pink
+				elseif ratio >= 0.55 then P.Purple
+				else P.Cyan
 
 			local card = UI.new("Frame", {
 				LayoutOrder = order,
@@ -337,7 +345,11 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 				Parent = scroll,
 			}, {
 				UI.corner(12),
-				UI.stroke(if isPending then P.Cyan elseif isCurrent then Color3.fromRGB(80, 220, 130) else P.Stroke, if isPending then 1.8 else 1.2, 0.2),
+				UI.stroke(
+					if isPending then P.Cyan elseif isCurrent then Color3.fromRGB(80, 220, 130) else P.Stroke,
+					if isPending then 1.8 else 1.2,
+					0.2
+				),
 			})
 
 			local g = UI.circularGauge(58, 6, P.CardAlt, P.Track, color)
@@ -361,7 +373,11 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 			UI.label({
 				Position = UDim2.fromOffset(78, 38),
 				Size = UDim2.new(1, -86, 0, 34),
-				Text = if isCurrent then "📍 อยู่เซิร์ฟนี้" else (if full then "เต็มแล้ว" else (city.Tag or "พร้อมเข้าเล่น")),
+				Text = if isCurrent
+					then "📍 อยู่เซิร์ฟนี้"
+					else (if full
+						then "เต็มแล้ว"
+						else (city.Tag or "พร้อมเข้าเล่น")),
 				TextSize = 11,
 				Font = UI.FontRegular,
 				TextColor3 = if isCurrent then Color3.fromRGB(80, 220, 130) elseif full then P.Red else P.Sub,
@@ -375,7 +391,11 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 				Size = UDim2.new(1, -20, 0, 32),
 				BackgroundColor3 = if isPending
 					then Color3.fromRGB(22, 46, 62)
-					elseif isCurrent or full or (not city.Configured and not isMock) then Color3.fromRGB(10, 12, 20)
+					elseif isCurrent or full or (not city.Configured and not isMock) then Color3.fromRGB(
+						10,
+						12,
+						20
+					)
 					else P.Pink,
 				Text = if isPending
 					then "กำลังเข้า..."
@@ -384,7 +404,10 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 					elseif not city.Configured and not isMock then "รอตั้ง PlaceId"
 					else "เข้าร่วม",
 				TextSize = 12,
-				TextColor3 = if isPending then P.Cyan elseif isCurrent or full or (not city.Configured and not isMock) then P.Sub else Color3.fromRGB(22, 8, 18),
+				TextColor3 = if isPending
+					then P.Cyan
+					elseif isCurrent or full or (not city.Configured and not isMock) then P.Sub
+					else Color3.fromRGB(22, 8, 18),
 				ZIndex = 31,
 				Parent = card,
 			})
@@ -399,7 +422,9 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 
 	local loading = false
 	local function fetch()
-		if loading then return end
+		if loading then
+			return
+		end
 		loading = true
 		infoLbl.Text = "กำลังโหลด..."
 		local ok, res = pcall(function()

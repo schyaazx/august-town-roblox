@@ -11,6 +11,9 @@
       "Shared": {
         "$path": "src/shared"
       },
+      "Packages": {
+        "$path": "Packages"
+      },
       "Animations": {
         "$path": "src/city/animations"
       }
@@ -19,6 +22,9 @@
     "ServerScriptService": {
       "ServerShared": {
         "$path": "src/serverShared"
+      },
+      "ServerPackages": {
+        "$path": "ServerPackages"
       },
       "Server": {
         "$path": "src/city/server"

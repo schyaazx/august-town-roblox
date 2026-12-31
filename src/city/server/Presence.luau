@@ -54,10 +54,16 @@ end
 
 local function report()
 	local ids = {}
+	local infos = {}
 	for _, p in Players:GetPlayers() do
 		table.insert(ids, p.UserId)
+		table.insert(infos, {
+			id = p.UserId,
+			name = p.Name,
+			isAdmin = p:GetAttribute("IsAdmin") == true,
+		})
 	end
-	CityDirectory.ReportPresence(city.Id, ids, city.MaxPlayers)
+	CityDirectory.ReportPresence(city.Id, ids, city.MaxPlayers, infos)
 end
 
 -- คืน false ถ้าผู้เล่นคนนี้ถูกส่งกลับ Lobby

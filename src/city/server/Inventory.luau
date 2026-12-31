@@ -275,7 +275,25 @@ function Inventory.CancelUse(player: Player)
 	end
 end
 
--- ======================== ย้ายช่อง ========================
+-- ======================== ย้ายช่อง / ทิ้ง / ส่งให้เพื่อน ========================
+
+local Players = game:GetService("Players")
+local allowReceive: { [Player]: boolean } = {}
+
+local function getAllowReceive(player: Player): boolean
+	local v = allowReceive[player]
+	if v == nil then
+		allowReceive[player] = true
+		player:SetAttribute("AllowReceiveItems", true)
+		return true
+	end
+	return v
+end
+
+function Inventory.SetAllowReceive(player: Player, allow: boolean)
+	allowReceive[player] = allow
+	player:SetAttribute("AllowReceiveItems", allow)
+end
 
 function Inventory.Swap(player: Player, a: number, b: number)
 	local data = PlayerData.Get(player)
@@ -302,13 +320,112 @@ function Inventory.Swap(player: Player, a: number, b: number)
 	Inventory.Sync(player)
 end
 
+function Inventory.Drop(player: Player, slotIndex: number, count: number?)
+	local data = PlayerData.Get(player)
+	local char = player.Character
+	if not data or not char or not Health.IsAlive(char) then
+		return
+	end
+	local s = State.get(player)
+	if s.busyUntil > os.clock() or s.winding then
+		return
+	end
+	local key = tostring(slotIndex)
+	local slot = data.Inventory[key]
+	if not slot then
+		return
+	end
+	local def = ItemDefs[slot.Id]
+	local qty = math.clamp(math.floor(count or 1), 1, slot.Count)
+	slot.Count -= qty
+	local droppedId = slot.Id
+	if slot.Count <= 0 then
+		data.Inventory[key] = nil
+		if s.equipped == droppedId and Inventory.CountItem(player, droppedId) <= 0 then
+			Inventory.Unequip(player)
+		end
+	end
+	Inventory.Notify(player, string.format("ทิ้ง %s x%d แล้ว", if def then def.Name else droppedId, qty), "info")
+	Inventory.Sync(player)
+end
+
+function Inventory.Give(player: Player, targetUserId: number, what: any, amount: any)
+	local data = PlayerData.Get(player)
+	local char = player.Character
+	if not data or not char or not Health.IsAlive(char) then
+		return
+	end
+	local s = State.get(player)
+	if s.busyUntil > os.clock() or s.winding then
+		return
+	end
+	local target = Players:GetPlayerByUserId(targetUserId)
+	if not target or target == player or not target.Character or not Health.IsAlive(target.Character) then
+		Inventory.Notify(player, "ไม่พบผู้เล่นปลายทางในระยะใกล้", "bad")
+		return
+	end
+	local rA = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local rB = target.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not rA or not rB or (rA.Position - rB.Position).Magnitude > 22 then
+		Inventory.Notify(player, "ผู้เล่นอยู่ไกลเกินไป (ต้องอยู่ใกล้กันไม่เกิน 20 ม.)", "bad")
+		return
+	end
+	if not getAllowReceive(target) then
+		Inventory.Notify(player, target.DisplayName .. " ปิดรับมอบของอยู่", "bad")
+		return
+	end
+
+	local qty = math.max(1, math.floor(tonumber(amount) or 1))
+	if what == "Money" then
+		if qty > data.Money then
+			Inventory.Notify(player, "เงินสดไม่พอ", "bad")
+			return
+		end
+		data.Money -= qty
+		Inventory.AddMoney(target, qty)
+		Inventory.Sync(player)
+		Inventory.Notify(player, string.format("ส่งเงิน $%d ให้ %s แล้ว", qty, target.DisplayName), "good")
+		Inventory.Notify(target, string.format("ได้รับเงิน $%d จาก %s", qty, player.DisplayName), "good")
+		return
+	end
+
+	if type(what) ~= "number" or what ~= math.floor(what) or what < 1 or what > SLOTS then
+		return
+	end
+	local key = tostring(what)
+	local slot = data.Inventory[key]
+	if not slot then
+		return
+	end
+	local def = ItemDefs[slot.Id]
+	qty = math.clamp(qty, 1, slot.Count)
+	if not Inventory.CanAdd(target, slot.Id, qty) then
+		Inventory.Notify(player, "กระเป๋าของ " .. target.DisplayName .. " เต็มแล้ว", "bad")
+		return
+	end
+
+	local itemId = slot.Id
+	slot.Count -= qty
+	if slot.Count <= 0 then
+		data.Inventory[key] = nil
+		if s.equipped == itemId and Inventory.CountItem(player, itemId) <= 0 then
+			Inventory.Unequip(player)
+		end
+	end
+	Inventory.AddItem(target, itemId, qty)
+	Inventory.Sync(player)
+	local label = if def then def.Name else itemId
+	Inventory.Notify(player, string.format("ส่ง %s x%d ให้ %s แล้ว", label, qty, target.DisplayName), "good")
+	Inventory.Notify(target, string.format("ได้รับ %s x%d จาก %s", label, qty, player.DisplayName), "good")
+end
+
 -- ======================== Remote ========================
 
 local function validSlot(n: any): boolean
 	return type(n) == "number" and n == math.floor(n) and n >= 1 and n <= SLOTS
 end
 
-Remotes.InvAction.OnServerEvent:Connect(function(player, action, a, b)
+Remotes.InvAction.OnServerEvent:Connect(function(player, action, a, b, c)
 	if action == "Equip" and validSlot(a) then
 		Inventory.Equip(player, a)
 	elseif action == "Unequip" then
@@ -317,9 +434,24 @@ Remotes.InvAction.OnServerEvent:Connect(function(player, action, a, b)
 		Inventory.Use(player, a)
 	elseif action == "Swap" and validSlot(a) and validSlot(b) then
 		Inventory.Swap(player, a, b)
+	elseif action == "Drop" and validSlot(a) then
+		Inventory.Drop(player, a, if type(b) == "number" then b else 1)
+	elseif action == "Give" and type(a) == "number" then
+		Inventory.Give(player, a, b, c)
+	elseif action == "SetAllowReceive" then
+		Inventory.SetAllowReceive(player, a == true)
 	elseif action == "Request" then
+		getAllowReceive(player)
 		Inventory.Sync(player)
 	end
+end)
+
+Players.PlayerAdded:Connect(function(player)
+	getAllowReceive(player)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	allowReceive[player] = nil
 end)
 
 table.insert(Health.OnDowned, function(player)

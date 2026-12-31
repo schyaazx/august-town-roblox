@@ -2,15 +2,13 @@
 	CityDirectory — ทะเบียนเซิร์ฟและระบบวาปข้าม Place (ใช้ทั้ง Lobby และเมือง)
 
 	เก็บข้อมูลใน MemoryStore (แชร์ข้ามทุกเซิร์ฟเวอร์ใน Experience):
-	  city_<id> = { players, max, heartbeat, pending = { [userId] = expireTime } }
+	  city_<id> = { players, max, heartbeat, pending = { [userId] = expireTime }, playersList = { { id, name, isAdmin } } }
 
-	ฟีเจอร์ใหม่:
-	- รองรับ Config.CityPlaceId อันเดียว (เซิร์ฟ 1/2/3 แยกเป็น Reserved Server คนละห้องอัตโนมัติ)
-	- รองรับใส่ PlaceId แยกรายเซิร์ฟ หรือ Place ต่าง Experience (สลับเป็น Teleport ปกติอัตโนมัติเมื่อ UseReservedServer = "auto")
-	- เก็บ mapping privateServerId -> cityId ใน DataStore ("SaimaiCityAccess_v2") เพื่อให้เมืองรู้ว่าตัวเองคือเซิร์ฟไหน
-	- มี TeleportToPlaceId และ FormatTeleportError ให้ข้อความแจ้งเตือนชัดเจน
-
-	ใน Studio: MemoryStore/Teleport ใช้ไม่ได้ → เข้าโหมดจำลอง (Mock) ให้อัตโนมัติ
+	รองรับ:
+	- TrainingPlaceId (โหมดเทรนนิ่ง) และ CityPlaceId (โหมด Roleplay) หรือใส่ PlaceId แยกรายห้องได้
+	- UseReservedServer = "auto" (แยกห้อง ReservedServer อัตโนมัติถ้าอยู่ใน Experience เดียวกัน, fallback เป็น Public Teleport ถ้าอยู่ต่าง Place)
+	- เก็บ mapping privateServerId -> cityId ใน DataStore ("SaimaiCityAccess_v2")
+	- SamplePlayers รายชื่อผู้เล่นออนไลน์ในห้อง (โชว์รูปหัว + ค้นหาชื่อเพื่อน + Modal รายชื่อ + ทีมงานออนไลน์)
 ]]
 
 local DataStoreService = game:GetService("DataStoreService")
@@ -24,6 +22,27 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CityDirectory = {}
 
 CityDirectory.Mock = RunService:IsStudio()
+
+export type PlayerSample = {
+	id: number,
+	name: string,
+	isAdmin: boolean?,
+}
+
+export type CityStatus = {
+	Id: number,
+	Name: string,
+	Category: string,
+	Tag: string?,
+	Description: string,
+	Players: number,
+	Pending: number,
+	Max: number,
+	Online: boolean,
+	PlaceId: number,
+	Configured: boolean,
+	SamplePlayers: { PlayerSample },
+}
 
 local cityMapCache: MemoryStoreHashMap? = nil
 local accessStoreCache: DataStore? = nil
@@ -45,19 +64,47 @@ end
 local accessCache: { [number]: string } = {}
 local psidCache: { [number]: string } = {}
 
--- ข้อมูลจำลองสำหรับ Studio:
--- เซิร์ฟ 1 = 18/50 (ทดสอบเข้าแล้ววาปทันที), เซิร์ฟ 2 = 7/50, เซิร์ฟ 3 = เต็ม (ทดสอบระบบคิว)
-local mockState: { [number]: { players: number, pending: { [string]: number } } } = {}
+-- ข้อมูลจำลองสำหรับ Studio (ให้ดูตัวอย่างการ์ดครบทุกสถานะ + ทดสอบคิว/ซ่อนห้องเต็มได้จริง)
+local MOCK_NAMES = {
+	"Selmaya", "NongPloy", "BossTH", "KhaoPun", "MookRP", "BankZa",
+	"IceCream", "TaeKung", "BeamCity", "PoomDev", "FahSai", "OatSniper",
+}
+local MOCK_IDS = { 1, 2, 3, 156, 261, 312, 415, 502, 608, 709, 821, 914 }
+
+local mockTrainingCounts = { 44, 48, 36, 18, 50 }
+local mockRpCounts = { 47, 39, 32, 15, 11, 49, 28, 19, 35, 50 }
+
+local function buildMockPlayers(count: number, seed: number): { PlayerSample }
+	local out: { PlayerSample } = {}
+	local n = math.min(count, 8)
+	for i = 1, n do
+		local idx = ((seed + i) % #MOCK_NAMES) + 1
+		table.insert(out, {
+			id = MOCK_IDS[idx],
+			name = MOCK_NAMES[idx],
+			isAdmin = (seed == 101 and i == 1),
+		})
+	end
+	return out
+end
+
+local mockState: { [number]: { players: number, pending: { [string]: number }, sample: { PlayerSample } } } = {}
+local tIdx = 0
+local rpIdx = 0
 for _, city in Config.Cities do
 	local start = 0
-	if city.Id == 1 then
-		start = math.min(18, city.MaxPlayers)
-	elseif city.Id == 2 then
-		start = math.min(7, city.MaxPlayers)
-	elseif city.Id == 3 then
-		start = city.MaxPlayers
+	if city.Category == "Training" then
+		tIdx += 1
+		start = math.min(mockTrainingCounts[((tIdx - 1) % #mockTrainingCounts) + 1], city.MaxPlayers)
+	else
+		rpIdx += 1
+		start = math.min(mockRpCounts[((rpIdx - 1) % #mockRpCounts) + 1], city.MaxPlayers)
 	end
-	mockState[city.Id] = { players = start, pending = {} }
+	mockState[city.Id] = {
+		players = start,
+		pending = {},
+		sample = buildMockPlayers(start, city.Id),
+	}
 end
 
 local function key(cityId: number): string
@@ -81,6 +128,9 @@ function CityDirectory.ResolvePlaceId(cfg: any): number
 	if type(pid) == "number" and pid ~= 0 then
 		return pid
 	end
+	if cfg.Category == "Training" and type(Config.TrainingPlaceId) == "number" and Config.TrainingPlaceId ~= 0 then
+		return Config.TrainingPlaceId
+	end
 	local shared = Config.CityPlaceId
 	if type(shared) == "number" and shared ~= 0 then
 		return shared
@@ -88,7 +138,7 @@ function CityDirectory.ResolvePlaceId(cfg: any): number
 	return 0
 end
 
--- คืนเซิร์ฟเมื่อ placeId ตรงกับเมืองเพียงเซิร์ฟเดียวเท่านั้น (ถ้าหลายเซิร์ฟใช้ CityPlaceId เดียวกันให้คืน nil เพื่อไปเช็ค PrivateServerId / TeleportData ต่อ)
+-- คืนเซิร์ฟเมื่อ placeId ตรงกับเมืองเพียงเซิร์ฟเดียวเท่านั้น
 function CityDirectory.GetUniqueCityByPlaceId(placeId: number)
 	if placeId == 0 then
 		return nil
@@ -158,7 +208,7 @@ local function livePlayers(entry, t: number): number
 		return 0
 	end
 	if t - entry.heartbeat > Config.Directory.StaleAfter then
-		return 0 -- เซิร์ฟหลับอยู่ (ไม่มีคน) แต่ยังเข้าได้
+		return 0
 	end
 	return entry.players or 0
 end
@@ -167,11 +217,27 @@ end
 -- ฝั่งเมือง
 -- =========================================================
 
-function CityDirectory.ReportPresence(cityId: number, userIds: { number }, maxPlayers: number)
+function CityDirectory.ReportPresence(
+	cityId: number,
+	userIds: { number },
+	maxPlayers: number,
+	playerInfos: { PlayerSample }?
+)
 	if CityDirectory.Mock then
 		return true
 	end
 	local t = os.time()
+	local trimmedList: { PlayerSample } = {}
+	if type(playerInfos) == "table" then
+		for i = 1, math.min(#playerInfos, 12) do
+			local info = playerInfos[i]
+			table.insert(trimmedList, {
+				id = info.id,
+				name = string.sub(info.name, 1, 24),
+				isAdmin = info.isAdmin == true,
+			})
+		end
+	end
 	local ok, err = pcall(function()
 		getCityMap():UpdateAsync(key(cityId), function(old)
 			local entry = old or {}
@@ -179,9 +245,10 @@ function CityDirectory.ReportPresence(cityId: number, userIds: { number }, maxPl
 			entry.max = maxPlayers
 			entry.heartbeat = t
 			entry.jobId = game.JobId
+			entry.playersList = trimmedList
 			entry.pending = entry.pending or {}
 			for _, uid in userIds do
-				entry.pending[tostring(uid)] = nil -- มาถึงแล้ว ลบการจอง
+				entry.pending[tostring(uid)] = nil
 			end
 			cleanPending(entry, t)
 			return entry
@@ -213,18 +280,6 @@ end
 -- ฝั่ง Lobby / ข้อมูลเซิร์ฟ
 -- =========================================================
 
-export type CityStatus = {
-	Id: number,
-	Name: string,
-	Description: string,
-	Players: number,
-	Pending: number,
-	Max: number,
-	Online: boolean,
-	PlaceId: number,
-	Configured: boolean,
-}
-
 function CityDirectory.GetStatus(cityId: number): CityStatus?
 	local cfg = CityDirectory.GetCityConfig(cityId)
 	if not cfg then
@@ -232,14 +287,15 @@ function CityDirectory.GetStatus(cityId: number): CityStatus?
 	end
 	local placeId = CityDirectory.ResolvePlaceId(cfg)
 	local configured = placeId ~= 0
+	local category = cfg.Category or "Roleplay"
 	local t = os.time()
 
 	if CityDirectory.Mock then
 		local m = mockState[cityId]
-		-- ขยับจำนวนคนเล็กน้อยให้เห็นการอัปเดตสด และทดสอบคิวได้
-		if math.random() < 0.15 then
-			local minP = if cityId == 3 then math.max(0, cfg.MaxPlayers - 2) else 1
-			local maxP = if cityId == 1 then math.min(cfg.MaxPlayers - 1, 35) else cfg.MaxPlayers
+		-- ขยับจำนวนคนเล็กน้อยให้เห็นการอัปเดตสด (คงห้องที่เต็มไว้บางห้องเพื่อทดสอบคิว)
+		if math.random() < 0.12 then
+			local minP = if m.players >= cfg.MaxPlayers - 2 then math.max(0, cfg.MaxPlayers - 2) else 4
+			local maxP = cfg.MaxPlayers
 			m.players = math.clamp(m.players + math.random(-1, 1), minP, maxP)
 		end
 		local entry = { pending = m.pending }
@@ -248,6 +304,8 @@ function CityDirectory.GetStatus(cityId: number): CityStatus?
 		return {
 			Id = cfg.Id,
 			Name = cfg.Name,
+			Category = category,
+			Tag = cfg.Tag,
 			Description = cfg.Description,
 			Players = m.players,
 			Pending = pendingCount,
@@ -255,6 +313,7 @@ function CityDirectory.GetStatus(cityId: number): CityStatus?
 			Online = true,
 			PlaceId = placeId,
 			Configured = configured,
+			SamplePlayers = m.sample,
 		}
 	end
 
@@ -266,19 +325,28 @@ function CityDirectory.GetStatus(cityId: number): CityStatus?
 		entry = nil
 	end
 	local pendingCount = 0
+	local sample: { PlayerSample } = {}
+	local isOnline = false
 	if entry then
 		pendingCount = cleanPending(entry, t)
+		isOnline = (t - (entry.heartbeat or 0) <= Config.Directory.StaleAfter)
+		if isOnline and type(entry.playersList) == "table" then
+			sample = entry.playersList
+		end
 	end
 	return {
 		Id = cfg.Id,
 		Name = cfg.Name,
+		Category = category,
+		Tag = cfg.Tag,
 		Description = cfg.Description,
 		Players = livePlayers(entry, t),
 		Pending = pendingCount,
 		Max = cfg.MaxPlayers,
-		Online = entry ~= nil and (t - (entry.heartbeat or 0) <= Config.Directory.StaleAfter),
+		Online = isOnline,
 		PlaceId = placeId,
 		Configured = configured,
+		SamplePlayers = sample,
 	}
 end
 
@@ -318,7 +386,7 @@ function CityDirectory.TryClaim(cityId: number, userId: number): boolean
 			end
 			if livePlayers(entry, t) + pendingCount >= cfg.MaxPlayers then
 				claimed = false
-				return nil -- เต็ม: ยกเลิกการอัปเดต
+				return nil
 			end
 			entry.pending[uid] = t + Config.Directory.ClaimTTL
 			claimed = true
@@ -352,7 +420,7 @@ function CityDirectory.ReleaseClaim(cityId: number, userId: number)
 	end)
 end
 
--- Access Code ของ Reserved Server ประจำเซิร์ฟ (สร้างครั้งเดียว ใช้ตลอด)
+-- Access Code ของ Reserved Server ประจำเซิร์ฟ
 function CityDirectory.InvalidateAccessCode(cityId: number)
 	local cfg = CityDirectory.GetCityConfig(cityId)
 	local oldPsid = psidCache[cityId]
@@ -430,7 +498,6 @@ function CityDirectory.GetAccessCode(cityId: number): string?
 	end)
 	if not okSave then
 		warn("[CityDirectory] Save access code failed:", final)
-		-- ใช้ code ที่เพิ่งสร้างได้ชั่วคราวแทนการล้มเหลวทั้งหมด
 		accessCache[cityId] = code
 		if psid ~= "" then
 			psidCache[cityId] = psid
@@ -474,7 +541,6 @@ local function makeCityTeleportOptions(cityId: number, cityName: string, accessC
 	return options
 end
 
--- ส่งผู้เล่นไปเซิร์ฟ (รองรับทั้ง Reserved Server และ Cross-Place Teleport ปกติ)
 function CityDirectory.Teleport(player: Player, cityId: number): (boolean, string?)
 	local cfg = CityDirectory.GetCityConfig(cityId)
 	if not cfg then
@@ -522,7 +588,6 @@ function CityDirectory.Teleport(player: Player, cityId: number): (boolean, strin
 	return true, nil
 end
 
--- วาปตรงไปยังเลข PlaceId ใด ๆ (รองรับ Place ใน Experience เดียวกัน และต่าง Experience)
 function CityDirectory.TeleportToPlaceId(player: Player, placeId: number, label: string?): (boolean, string?)
 	if type(placeId) ~= "number" or placeId <= 0 or math.floor(placeId) ~= placeId then
 		return false, "เลข PlaceId ไม่ถูกต้อง"

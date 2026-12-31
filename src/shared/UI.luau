@@ -112,4 +112,142 @@ function UI.formatNumber(n: number): string
 	return formatted
 end
 
+function UI.circularGauge(
+	sizePx: number,
+	thicknessPx: number,
+	bgColor: Color3,
+	trackColor: Color3,
+	fillColor: Color3
+)
+	local root = UI.new("Frame", {
+		Size = UDim2.fromOffset(sizePx, sizePx),
+		BackgroundColor3 = trackColor,
+		BorderSizePixel = 0,
+	}, {
+		UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }),
+	})
+
+	-- ครึ่งขวา (0% -> 50%)
+	local rightHalf = UI.new("Frame", {
+		Name = "RightHalf",
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.fromScale(0.5, 1),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		ZIndex = 2,
+		Parent = root,
+	})
+	local rightArc = UI.new("Frame", {
+		Position = UDim2.fromScale(-1, 0),
+		Size = UDim2.fromScale(2, 1),
+		BackgroundColor3 = fillColor,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = rightHalf,
+	}, {
+		UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }),
+	})
+	local rightGrad = UI.new("UIGradient", {
+		Rotation = 0,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.499, 1),
+			NumberSequenceKeypoint.new(0.501, 0),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		Parent = rightArc,
+	})
+
+	-- ครึ่งซ้าย (50% -> 100%)
+	local leftHalf = UI.new("Frame", {
+		Name = "LeftHalf",
+		Position = UDim2.fromScale(0, 0),
+		Size = UDim2.fromScale(0.5, 1),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		ZIndex = 2,
+		Parent = root,
+	})
+	local leftArc = UI.new("Frame", {
+		Position = UDim2.fromScale(0, 0),
+		Size = UDim2.fromScale(2, 1),
+		BackgroundColor3 = fillColor,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = leftHalf,
+	}, {
+		UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }),
+	})
+	local leftGrad = UI.new("UIGradient", {
+		Rotation = 0,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.499, 0),
+			NumberSequenceKeypoint.new(0.501, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Parent = leftArc,
+	})
+
+	-- วงในเจาะรู
+	local inner = UI.new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -thicknessPx * 2, 1, -thicknessPx * 2),
+		BackgroundColor3 = bgColor,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		Parent = root,
+	}, {
+		UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }),
+	})
+
+	local centerLabel = UI.label({
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.42),
+		Size = UDim2.new(1, -8, 0, math.floor(sizePx * 0.30)),
+		Text = "0",
+		TextSize = math.max(16, math.floor(sizePx * 0.25)),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextColor3 = UI.Theme.Text,
+		ZIndex = 4,
+		Parent = inner,
+	})
+
+	local subLabel = UI.label({
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.68),
+		Size = UDim2.new(1, -8, 0, 14),
+		Text = "จาก 50 คน",
+		TextSize = math.max(9, math.floor(sizePx * 0.115)),
+		Font = UI.FontRegular,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextColor3 = UI.Theme.SubText,
+		ZIndex = 4,
+		Parent = inner,
+	})
+
+	local function setProgress(ratio: number, color: Color3?)
+		local r = math.clamp(ratio, 0, 1)
+		if color then
+			rightArc.BackgroundColor3 = color
+			leftArc.BackgroundColor3 = color
+		end
+		rightArc.Visible = r > 0.002
+		rightGrad.Rotation = -180 + math.clamp(r, 0, 0.5) * 360
+		leftArc.Visible = r > 0.502
+		leftGrad.Rotation = -180 + math.clamp(r - 0.5, 0, 0.5) * 360
+	end
+
+	setProgress(0, fillColor)
+
+	return {
+		root = root,
+		inner = inner,
+		centerLabel = centerLabel,
+		subLabel = subLabel,
+		setProgress = setProgress,
+	}
+end
+
 return UI

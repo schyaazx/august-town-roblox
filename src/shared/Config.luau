@@ -23,16 +23,34 @@ Config.Version = "0.2.0"
 -- Lobby (Start Place ของ Experience)
 Config.LobbyPlaceId = 0
 
--- Place เมืองหลัก (ใส่แค่อันนี้ เซิร์ฟ 1/2/3 ก็แยกห้องเล่นได้เลย!)
+-- Place เมืองหลัก (ใส่แค่อันนี้ ห้องเทรนนิ่งและ Roleplay ทั้งหมดก็แยกห้องเล่นได้เลย!)
 Config.CityPlaceId = 0
 
--- รายชื่อเซิร์ฟ (ไม่จำเป็นต้องใส่ PlaceId แยกถ้าใส่ Config.CityPlaceId ไว้แล้ว)
+-- Place สำหรับโหมดเทรนนิ่งแยก (ถ้าเว้น 0 จะใช้ CityPlaceId แทน)
+Config.TrainingPlaceId = 0
+
+-- รายชื่อห้องทั้งหมด (Training 5 ห้อง + Roleplay 10 ห้อง)
 -- UseReservedServer: "auto" (แนะนำ) | true (บังคับห้องส่วนตัวประจำเซิร์ฟ) | false (เซิร์ฟสาธารณะตรง ๆ)
 Config.Cities = {
-	{ Id = 1, Name = "เซิร์ฟ 1", Description = "เมืองหลัก • RP ทั่วไป", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 2, Name = "เซิร์ฟ 2", Description = "เมืองสำรอง • ปะทะ/ซ้อม", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-	{ Id = 3, Name = "เซิร์ฟ 3", Description = "เมืองสำรอง • กิจกรรม", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
-}
+	-- โหมดเทรนนิ่ง
+	{ Id = 1, Name = "ห้อง #1", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 2, Name = "ห้อง #2", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 3, Name = "ห้อง #3", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 4, Name = "ห้อง #4", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 5, Name = "ห้อง #5", Category = "Training", Description = "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+
+	-- โหมด Roleplay
+	{ Id = 101, Name = "RP #01", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 102, Name = "RP #02", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 103, Name = "RP #03", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 104, Name = "RP #04", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 105, Name = "RP #05", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 106, Name = "RP #06", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 107, Name = "RP #07", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 108, Name = "RP #08", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 109, Name = "RP #09", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+	{ Id = 110, Name = "RP #10", Category = "Roleplay", Tag = "ทำงานดำได้", Description = "เมืองหลัก • โซน RP & ทำงาน", PlaceId = 0, MaxPlayers = 50, UseReservedServer = "auto" },
+} :: { { Id: number, Name: string, Category: string?, Tag: string?, Description: string, PlaceId: number, MaxPlayers: number, UseReservedServer: (string | boolean)? } }
 
 -- รายชื่อ Place พิเศษเพิ่มเติม (เช่น แมพย่อย / กิจกรรม / เมืองใหม่)
 -- ตัวอย่าง: { { Name = "สนามประลอง", Description = "โหมด 1v1", PlaceId = 123456789 } }
@@ -46,7 +64,7 @@ Config.RequireReservedServer = false
 Config.AllowDirectPlaceIdWarp = "admin"
 
 -- เวลาทดสอบใน Studio (PlaceId ยังไม่ตรงกับเซิร์ฟไหน) ให้ถือว่าเป็นเซิร์ฟนี้
-Config.StudioCityId = 1
+Config.StudioCityId = 101
 
 -- รายชื่อแอดมินเพิ่มเติม (ใส่เลข UserId หรือชื่อ Username ใน Roblox ได้เลย)
 -- เจ้าของแมพ (Creator) และโหมดทดสอบใน Studio จะได้แอดมินอัตโนมัติอยู่แล้ว
@@ -63,10 +81,11 @@ Config.Directory = {
 }
 
 Config.Queue = {
-	PollInterval = 2, -- Lobby เช็คคิวทุกกี่วิ
+	PollInterval = 1.5, -- Lobby เช็คคิวทุกกี่วิ
 	EntryTTL = 40, -- คิวหมดอายุถ้า Lobby ไม่ต่ออายุ (กันคิวค้าง)
 	RefreshInterval = 10, -- ต่ออายุคิวทุกกี่วิ
 	MaxScan = 200, -- อ่านคิวสูงสุดกี่คน
+	MinDisplaySeconds = 1.4, -- โชว์หน้า Queue System อย่างน้อยกี่วิเพื่อให้เห็นคิวและกด Cancel ได้
 }
 
 -- ข้อมูลผู้เล่น
@@ -80,10 +99,10 @@ Config.Player = {
 		{ Id = "Bat", Count = 1 },
 		{ Id = "Knife", Count = 1 },
 		{ Id = "Bandage", Count = 5 },
-		{ Id = "Armor", Count = 1 },
+		{ Id = "Armor", Count = 2 },
 	},
-	InventorySlots = 15, -- ช่องกระเป๋าทั้งหมด
-	HotbarSlots = 5, -- ช่องลัด (กด 1-5)
+	InventorySlots = 24, -- ช่องกระเป๋าทั้งหมด (6 x 4)
+	HotbarSlots = 7, -- ช่องลัด (กด 1-7)
 	Paycheck = 500, -- เงินเดือน
 	PaycheckInterval = 600, -- ทุก 10 นาที
 	AutosaveInterval = 120,

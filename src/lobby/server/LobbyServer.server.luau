@@ -1,8 +1,8 @@
 --[[
-	LobbyServer — หน้าเลือกเซิร์ฟ + ระบบคิว + วาปข้าม Place
-	ทุกครั้งที่กด "เข้าเซิร์ฟ" ผู้เล่นจะเข้าคิวก่อนเสมอ (คิวว่าง = เข้าทันที)
-	ถึงคิว + มีที่ว่าง → จองที่นั่ง (atomic) → ส่งหน้าโหลด → Teleport
-	รองรับ: รีเฟรชทันที, PlaceId แชร์อันเดียว/แยกหลาย Place, ExtraPlaces, และวาปตรงด้วยเลข PlaceId
+	LobbyServer — Server Portal + Queue System (ภาพ 1 & ภาพ 2)
+	- กดเลือกห้อง -> เข้าคิวทันที -> แสดง "กำลังเข้า..." บนการ์ด + เปิด GUI Queue System พร้อมปุ่ม Cancel
+	- หน่วงเวลาขั้นต่ำ Config.Queue.MinDisplaySeconds (1.4s) เพื่อให้เห็นหน้าคิวและกด Cancel ทันแม้ห้องว่าง
+	- ถึงคิว + มีที่ว่าง -> จองที่นั่ง atomic -> ส่งหน้าโหลด 0% -> Teleport ไป Place ปลายทาง
 ]]
 
 local GroupService = game:GetService("GroupService")
@@ -30,6 +30,7 @@ Players.CharacterAutoLoads = false
 type QueueState = {
 	cityId: number,
 	sortKey: number,
+	joinedAt: number,
 	lastRefresh: number,
 	position: number?,
 	total: number?,
@@ -38,8 +39,11 @@ type QueueState = {
 
 local queued: { [Player]: QueueState } = {}
 local lastAction: { [Player]: number } = {}
-local cityStatus: { [number]: any } = {}
+local cityStatus: { [number]: CityDirectory.CityStatus } = {}
 local queueLength: { [number]: number } = {}
+local pollCycle = 0
+
+local MIN_DISPLAY = Config.Queue.MinDisplaySeconds or 1.4
 
 local function notice(player: Player, text: string, kind: string?)
 	NoticeRemote:FireClient(player, text, kind or "info")
@@ -101,6 +105,22 @@ local function leaveQueue(player: Player)
 	end
 end
 
+local function collectOnlineAdmins(): { { id: number, name: string } }
+	local seen: { [number]: boolean } = {}
+	local out: { { id: number, name: string } } = {}
+	for _, s in cityStatus do
+		if s.Online and s.SamplePlayers then
+			for _, p in s.SamplePlayers do
+				if p.isAdmin and not seen[p.id] then
+					seen[p.id] = true
+					table.insert(out, { id = p.id, name = p.name })
+				end
+			end
+		end
+	end
+	return out
+end
+
 local function buildState(player: Player)
 	local cities = {}
 	for _, cfg in Config.Cities do
@@ -109,14 +129,17 @@ local function buildState(player: Player)
 		table.insert(cities, {
 			Id = cfg.Id,
 			Name = cfg.Name,
+			Category = cfg.Category or "Roleplay",
+			Tag = cfg.Tag,
 			Description = cfg.Description,
-			Players = s and s.Players or 0,
-			Pending = s and s.Pending or 0,
+			Players = if s then s.Players else 0,
+			Pending = if s then s.Pending else 0,
 			Max = cfg.MaxPlayers,
-			Online = s and s.Online or false,
+			Online = if s then s.Online else false,
 			Queue = queueLength[cfg.Id] or 0,
 			PlaceId = placeId,
 			Configured = placeId ~= 0,
+			SamplePlayers = if s then s.SamplePlayers else {},
 		})
 	end
 	local mine = nil
@@ -124,14 +147,16 @@ local function buildState(player: Player)
 	if state then
 		mine = {
 			cityId = state.cityId,
-			position = state.position,
-			total = state.total,
+			position = state.position or 1,
+			total = state.total or math.max(1, queueLength[state.cityId] or 1),
+			joinedAt = state.joinedAt,
 			teleporting = state.teleporting,
 		}
 	end
 	return {
 		cities = cities,
 		extraPlaces = Config.ExtraPlaces or {},
+		adminsOnline = collectOnlineAdmins(),
 		myQueue = mine,
 		mock = CityDirectory.Mock,
 		canDirectWarp = canDirectWarp(player),
@@ -156,23 +181,22 @@ local function doTeleport(player: Player, state: QueueState)
 
 	local placeId = CityDirectory.ResolvePlaceId(cfg)
 	if not CityDirectory.Mock and placeId ~= 0 then
-		TeleportStateRemote:FireClient(player, "starting", cfg.Name, cfg.Description)
+		TeleportStateRemote:FireClient(player, "starting", cfg.Name, "กำลังเชื่อมต่อเข้าสู่เซิร์ฟเวอร์...")
 	end
 
 	local ok, err = CityDirectory.Teleport(player, state.cityId)
 	if ok then
-		notice(player, "กำลังพาไป " .. cfg.Name .. " ...", "success")
+		notice(player, "กำลังวาปไป " .. cfg.Name .. " ...", "success")
 		return
 	end
 
 	if err == "MOCK" then
-		-- Studio: จำลองหน้าโหลด + วาปให้ดูสมจริง
 		local detail = if placeId ~= 0
 			then ("PlaceId: " .. tostring(placeId))
-			else "ยังไม่ได้ตั้งค่า Config.CityPlaceId / PlaceId (โหมดทดสอบ Studio)"
+			else "โหมดทดสอบ Studio (ตั้งค่า Config.CityPlaceId เพื่อวาปจริง)"
 		TeleportStateRemote:FireClient(player, "mock", cfg.Name, detail)
-		notice(player, "[ทดสอบใน Studio] ถึงคิวแล้ว! เกมจริงจะ Teleport ไป " .. cfg.Name, "success")
-		task.delay(2.2, function()
+		notice(player, "[ทดสอบใน Studio] ถึงคิวแล้ว! กำลังจำลองหน้าโหลดไป " .. cfg.Name, "success")
+		task.delay(2.4, function()
 			CityDirectory.ReleaseClaim(state.cityId, player.UserId)
 			if queued[player] == state then
 				queued[player] = nil
@@ -188,7 +212,6 @@ local function doTeleport(player: Player, state: QueueState)
 	CityDirectory.ReleaseClaim(state.cityId, player.UserId)
 	TeleportStateRemote:FireClient(player, "failed", cfg.Name, friendly)
 
-	-- ถ้ายังไม่ได้ตั้งค่า PlaceId ให้เอาออกจากคิวทันที (กันคิววนลูปไม่จบ)
 	if placeId == 0 then
 		if queued[player] == state then
 			queued[player] = nil
@@ -200,7 +223,6 @@ local function doTeleport(player: Player, state: QueueState)
 		return
 	end
 
-	-- ล้มเหลวชั่วคราว: คืนที่นั่ง แล้วกลับเข้าคิวตำแหน่งเดิม
 	if queued[player] == state and player.Parent then
 		state.teleporting = false
 		QueueService.Set(state.cityId, player.UserId, state.sortKey)
@@ -211,10 +233,25 @@ end
 
 local processing: { [number]: boolean } = {}
 
-local function processCityInner(cityId: number)
+local function processCityInner(cityId: number, forceQueuePoll: boolean)
 	local status = CityDirectory.GetStatus(cityId)
 	if status then
 		cityStatus[cityId] = status
+	end
+
+	-- หา player ในห้อง Lobby นี้ที่อยู่ในคิวเซิร์ฟนี้
+	local localByKey: { [string]: Player } = {}
+	local hasLocalQueued = false
+	for player, state in queued do
+		if state.cityId == cityId then
+			localByKey[tostring(player.UserId)] = player
+			hasLocalQueued = true
+		end
+	end
+
+	local isNearFull = status ~= nil and (status.Players + status.Pending) >= (status.Max - 5)
+	if not hasLocalQueued and not isNearFull and not forceQueuePoll and (pollCycle % 3 ~= 0) then
+		return
 	end
 
 	local entries = QueueService.GetRange(cityId)
@@ -226,16 +263,8 @@ local function processCityInner(cityId: number)
 
 	local free = status.Max - status.Players - status.Pending
 	local now = os.clock()
-
-	-- หา player ในห้อง Lobby นี้ที่อยู่ในคิวเซิร์ฟนี้
-	local localByKey: { [string]: Player } = {}
-	for player, state in queued do
-		if state.cityId == cityId then
-			localByKey[tostring(player.UserId)] = player
-		end
-	end
-
 	local seen: { [string]: boolean } = {}
+
 	for index, entry in entries do
 		local player = localByKey[entry.key]
 		if player then
@@ -244,11 +273,13 @@ local function processCityInner(cityId: number)
 			if state and not state.teleporting then
 				state.position = index
 				state.total = #entries
-				-- ถึงคิว (อยู่ในกลุ่มแรกที่มีที่ว่างพอ)
-				if index <= free then
+				local waited = now - state.joinedAt
+				-- ถึงคิว + มีที่ว่าง + โชว์ Queue GUI ครบเวลาขั้นต่ำแล้ว
+				if index <= free and waited >= MIN_DISPLAY then
 					if CityDirectory.TryClaim(cityId, player.UserId) then
 						state.teleporting = true
 						QueueService.Remove(cityId, player.UserId)
+						StateRemote:FireClient(player, buildState(player))
 						task.spawn(doTeleport, player, state)
 					end
 				end
@@ -256,11 +287,10 @@ local function processCityInner(cityId: number)
 		end
 	end
 
-	-- ต่ออายุคิว / ใส่กลับถ้าหลุดจาก MemoryStore
-	for key, player in localByKey do
+	for k, player in localByKey do
 		local state = queued[player]
 		if state and not state.teleporting then
-			if not seen[key] or now - state.lastRefresh >= Config.Queue.RefreshInterval then
+			if not seen[k] or now - state.lastRefresh >= Config.Queue.RefreshInterval then
 				state.lastRefresh = now
 				task.spawn(QueueService.Set, cityId, player.UserId, state.sortKey)
 			end
@@ -268,12 +298,12 @@ local function processCityInner(cityId: number)
 	end
 end
 
-local function processCity(cityId: number)
+local function processCity(cityId: number, forceQueuePoll: boolean?)
 	if processing[cityId] then
 		return
 	end
 	processing[cityId] = true
-	local ok, err = pcall(processCityInner, cityId)
+	local ok, err = pcall(processCityInner, cityId, forceQueuePoll == true)
 	processing[cityId] = nil
 	if not ok then
 		warn("[Lobby] processCity error:", err)
@@ -289,7 +319,7 @@ JoinRemote.OnServerEvent:Connect(function(player: Player, cityId: any)
 		return
 	end
 	local t = os.clock()
-	if lastAction[player] and t - lastAction[player] < 1 then
+	if lastAction[player] and t - lastAction[player] < 0.6 then
 		return
 	end
 	lastAction[player] = t
@@ -305,30 +335,37 @@ JoinRemote.OnServerEvent:Connect(function(player: Player, cityId: any)
 
 	local placeId = CityDirectory.ResolvePlaceId(cfg)
 	if not CityDirectory.Mock and placeId == 0 then
-		notice(player, "ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau (ใส่ Config.CityPlaceId หรือ Cities.PlaceId)", "error")
+		notice(player, "ยังไม่ได้ใส่ PlaceId ของ " .. cfg.Name .. " ใน Config.luau (ใส่ Config.CityPlaceId)", "error")
 		return
 	end
 
 	local state: QueueState = {
 		cityId = cityId,
 		sortKey = QueueService.Now(),
+		joinedAt = os.clock(),
 		lastRefresh = os.clock(),
-		position = nil,
-		total = nil,
+		position = 1,
+		total = math.max(1, (queueLength[cityId] or 0) + 1),
 		teleporting = false,
 	}
 	queued[player] = state
-	if QueueService.Set(cityId, player.UserId, state.sortKey) then
-		notice(player, "เข้าคิว " .. cfg.Name .. " แล้ว", "info")
-	else
+	if not QueueService.Set(cityId, player.UserId, state.sortKey) then
 		queued[player] = nil
 		notice(player, "เข้าคิวไม่สำเร็จ ลองใหม่อีกครั้ง", "error")
 		return
 	end
-	task.spawn(function()
-		processCity(cityId)
-		if player.Parent then
-			StateRemote:FireClient(player, buildState(player))
+
+	-- ส่งสถานะให้ client เปลี่ยนการ์ดเป็น "กำลังเข้า..." + เปิด Queue System GUI ทันที
+	StateRemote:FireClient(player, buildState(player))
+	notice(player, "กำลังเข้า " .. cfg.Name .. " — อยู่ในระบบคิว", "info")
+
+	-- ตั้งเวลาตรวจซ้ำหลังพ้นช่วงโชว์ขั้นต่ำ MIN_DISPLAY เพื่อให้วาปลื่นไม่รอ poll รอบถัดไปนาน
+	task.delay(MIN_DISPLAY + 0.05, function()
+		if queued[player] == state and not state.teleporting and player.Parent then
+			processCity(cityId, true)
+			if player.Parent then
+				StateRemote:FireClient(player, buildState(player))
+			end
 		end
 	end)
 end)
@@ -336,8 +373,9 @@ end)
 LeaveRemote.OnServerEvent:Connect(function(player: Player)
 	local state = queued[player]
 	if state and not state.teleporting then
+		local cfg = CityDirectory.GetCityConfig(state.cityId)
 		leaveQueue(player)
-		notice(player, "ออกจากคิวแล้ว", "info")
+		notice(player, "ยกเลิกการเข้า " .. (if cfg then cfg.Name else "เซิร์ฟ") .. " แล้ว", "info")
 		StateRemote:FireClient(player, buildState(player))
 	end
 end)
@@ -350,11 +388,11 @@ RefreshRemote.OnServerEvent:Connect(function(player: Player)
 	lastAction[player] = t
 	task.spawn(function()
 		for _, cfg in Config.Cities do
-			processCity(cfg.Id)
+			processCity(cfg.Id, true)
 		end
 		if player.Parent then
 			StateRemote:FireClient(player, buildState(player))
-			notice(player, "อัปเดตรายชื่อเซิร์ฟแล้ว", "info")
+			notice(player, "รีเฟรชรายการห้องเรียบร้อย", "info")
 		end
 	end)
 end)
@@ -417,11 +455,12 @@ Players.PlayerRemoving:Connect(function(player)
 	lastAction[player] = nil
 end)
 
--- ลูปหลัก
+-- ลูปหลัก (poll 15 ห้องอย่างลื่นไหล)
 task.spawn(function()
 	while true do
+		pollCycle += 1
 		for _, cfg in Config.Cities do
-			task.spawn(processCity, cfg.Id)
+			task.spawn(processCity, cfg.Id, pollCycle == 1)
 		end
 		task.wait(Config.Queue.PollInterval)
 		broadcast()
@@ -435,5 +474,5 @@ Players.PlayerAdded:Connect(function(player)
 end)
 
 if CityDirectory.Mock then
-	print("[Lobby] Studio mode: ใช้ข้อมูลจำลอง (เซิร์ฟ 1 = 18/50 ทดสอบวาป, เซิร์ฟ 3 = เต็ม ทดสอบคิว)")
+	print("[Lobby] Studio Server Portal mode: 5 ห้องเทรนนิ่ง + 10 ห้อง RP พร้อมทดสอบคิวและหน้าโหลด 0%->100%")
 end

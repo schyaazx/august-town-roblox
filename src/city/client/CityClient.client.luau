@@ -24,6 +24,7 @@ local ShopUI = require(Client.ShopUI)
 local AdminUI = require(Client.AdminUI)
 local ServerBrowserUI = require(Client.ServerBrowserUI)
 local MobileControls = require(Client.MobileControls)
+local LoadingScreen = require(Client.LoadingScreen)
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -45,12 +46,13 @@ task.spawn(function()
 	end
 end)
 
--- ScreenGui หลักของเมือง
+-- ScreenGui หลักของเมือง (ซ่อนไว้จนหน้าโหลด 0%->100% เสร็จ)
 local screen = UI.new("ScreenGui", {
 	Name = "CityGui",
 	ResetOnSpawn = false,
 	IgnoreGuiInset = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	Enabled = false,
 	Parent = PlayerGui,
 })
 
@@ -86,5 +88,6 @@ AdminUI.Init(screen)
 ServerBrowserUI.Init(screen)
 MobileControls.Init(screen)
 
--- ขอข้อมูลรอบแรก (เผื่อ Server ส่งมาก่อน Client โหลดเสร็จ)
+-- ขอข้อมูลรอบแรก + เริ่มหน้าโหลด 0% -> 100%
 Net.Event("InvAction"):FireServer("Request")
+task.spawn(LoadingScreen.Run, screen)

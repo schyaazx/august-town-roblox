@@ -1,24 +1,24 @@
 --[[
-	LobbyClient — หน้าเลือกเซิร์ฟสไตล์ FiveM + ฉากหลังเมืองกลางคืน + วาปข้าม Place
-	แสดง: จำนวนคนออนไลน์รวม, ปุ่มเข้าด่วน, ปุ่มรีเฟรช, การ์ดเซิร์ฟพร้อมสถานะ PlaceId,
-	       ExtraPlaces, ช่องกรอก PlaceId วาปตรง (Admin/Studio), แถบคิว และหน้าโหลด TeleportUI
+	LobbyClient — Server Portal + Queue System GUI (ออกแบบตามภาพ 1 และ ภาพ 2)
+	- ภาพ 1: Top bar, Hero emblem + ปุ่มชมพู "เข้าห้องที่ดีที่สุดทันที", การ์ด Stats ขวา,
+	         2 แท็บโหมด (เทรนนิ่ง / August Roleplay), แถบเรียง/ซ่อนห้องเต็ม/ค้นหา,
+	         ตารางการ์ด 5 คอลัมน์พร้อมวงแหวน Circular Progress Gauge + รูปหัวผู้เล่น + ปุ่มรายชื่อ/เข้าร่วม
+	- ภาพ 2: พอกดเข้าห้อง -> การ์ดเปลี่ยนกรอบฟ้าและขึ้น "กำลังเข้า..." + เด้งหน้า QUEUE SYSTEM
+	         แสดงเลขคิว, จำนวนคน, เวลาที่รอ, และปุ่ม Cancel / ยกเลิก ก่อนวาปเข้าหน้าโหลด 0% (ภาพ 3)
 ]]
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
-local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local TeleportUI = require(ReplicatedStorage.Shared.TeleportUI)
 local UI = require(ReplicatedStorage.Shared.UI)
 
-local T = UI.Theme
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local LocalPlayer = Players.LocalPlayer
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local JoinRemote = Net.Event("LobbyJoin")
 local LeaveRemote = Net.Event("LobbyLeave")
@@ -33,92 +33,36 @@ pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 end)
 
--- =========================================================
--- ฉากเมืองกลางคืนสไตล์ FiveM (เบาและหมุนกล้องสวย ๆ)
--- =========================================================
-local function buildBackdropScene()
-	if Workspace:FindFirstChild("LobbyBackdropScene") then
-		return
-	end
-	local folder = Instance.new("Folder")
-	folder.Name = "LobbyBackdropScene"
-	folder.Parent = Workspace
+-- ธีมสีตามภาพ 1 & ภาพ 2
+local P = {
+	Bg = Color3.fromRGB(7, 6, 12),
+	Card = Color3.fromRGB(14, 15, 24),
+	CardAlt = Color3.fromRGB(18, 19, 30),
+	CardStroke = Color3.fromRGB(36, 38, 56),
+	Pink = Color3.fromRGB(244, 92, 162),
+	Cyan = Color3.fromRGB(78, 208, 245),
+	Purple = Color3.fromRGB(178, 134, 255),
+	Gold = Color3.fromRGB(238, 188, 72),
+	Red = Color3.fromRGB(240, 74, 92),
+	Text = Color3.fromRGB(242, 244, 252),
+	Sub = Color3.fromRGB(152, 158, 180),
+	Track = Color3.fromRGB(24, 26, 40),
+}
 
-	local function makeBox(size: Vector3, pos: Vector3, color: Color3, mat: Enum.Material)
-		local p = Instance.new("Part")
-		p.Anchored = true
-		p.CanCollide = false
-		p.Size = size
-		p.Position = pos
-		p.Color = color
-		p.Material = mat
-		p.Parent = folder
-		return p
-	end
-
-	-- ถนนกากบาทกลางฉาก
-	makeBox(Vector3.new(26, 0.25, 260), Vector3.new(0, 0.12, 0), Color3.fromRGB(24, 24, 30), Enum.Material.Asphalt)
-	makeBox(Vector3.new(260, 0.25, 26), Vector3.new(0, 0.12, 0), Color3.fromRGB(24, 24, 30), Enum.Material.Asphalt)
-	for i = -110, 110, 18 do
-		if math.abs(i) > 16 then
-			makeBox(Vector3.new(0.5, 0.06, 7), Vector3.new(0, 0.27, i), Color3.fromRGB(255, 195, 70), Enum.Material.Neon)
-			makeBox(Vector3.new(7, 0.06, 0.5), Vector3.new(i, 0.27, 0), Color3.fromRGB(255, 195, 70), Enum.Material.Neon)
-		end
-	end
-
-	-- อาคาร + ป้ายไฟนีออนล้อมรอบ
-	local accentColors = {
-		Color3.fromRGB(255, 70, 110),
-		Color3.fromRGB(140, 90, 255),
-		Color3.fromRGB(70, 190, 255),
-		Color3.fromRGB(255, 180, 60),
-	}
-	local rings = {
-		{ -52, -52, 26, 38, 26 },
-		{ 52, -52, 28, 52, 24 },
-		{ -52, 52, 24, 46, 28 },
-		{ 52, 52, 30, 34, 24 },
-		{ -92, -32, 26, 62, 26 },
-		{ 92, -34, 28, 44, 28 },
-		{ -92, 34, 28, 50, 26 },
-		{ 92, 32, 24, 68, 26 },
-		{ -34, -92, 26, 56, 24 },
-		{ 34, -92, 26, 40, 24 },
-		{ -34, 92, 24, 48, 26 },
-		{ 34, 92, 28, 60, 26 },
-	}
-	for i, b in rings do
-		local x, z, w, h, d = b[1], b[2], b[3], b[4], b[5]
-		makeBox(Vector3.new(w, h, d), Vector3.new(x, h * 0.5, z), Color3.fromRGB(22 + (i % 3) * 6, 22 + (i % 2) * 8, 34 + (i % 4) * 5), Enum.Material.Concrete)
-		local col = accentColors[(i % #accentColors) + 1]
-		makeBox(Vector3.new(w + 0.4, 0.8, d + 0.4), Vector3.new(x, h - 1.5, z), col, Enum.Material.Neon)
-	end
-
-	-- เสาไฟถนนนีออน
-	for _, x in { -15, 15 } do
-		for _, z in { -55, -25, 25, 55 } do
-			makeBox(Vector3.new(0.45, 10, 0.45), Vector3.new(x, 5, z), Color3.fromRGB(45, 48, 58), Enum.Material.Metal)
-			makeBox(Vector3.new(1.2, 0.35, 1.2), Vector3.new(x, 10.1, z), Color3.fromRGB(255, 220, 175), Enum.Material.Neon)
-		end
-	end
+local function avatarThumb(userId: number): string
+	return "rbxthumb://type=AvatarHeadShot&id=" .. tostring(userId) .. "&w=100&h=100"
 end
 
-buildBackdropScene()
-
--- กล้องหมุนช้าๆ เหนือฉากเมือง
-local camera = workspace.CurrentCamera
-local camAngle = 0.6
-RunService.RenderStepped:Connect(function(dt)
-	camera.CameraType = Enum.CameraType.Scriptable
-	camAngle += dt * 0.045
-	local pos = Vector3.new(math.cos(camAngle) * 78, 42, math.sin(camAngle) * 78)
-	camera.CFrame = CFrame.lookAt(pos, Vector3.new(0, 10, 0))
-end)
+-- ฉากกล้องนิ่งมืด ๆ เบื้องหลัง
+local cam = Workspace.CurrentCamera
+if cam then
+	cam.CameraType = Enum.CameraType.Scriptable
+	cam.CFrame = CFrame.new(0, 60, 0) * CFrame.Angles(math.rad(-25), 0, 0)
+end
 
 -- =========================================================
--- สร้าง GUI
+-- สร้าง ScreenGui หลัก (Responsive ด้วย UIScale)
 -- =========================================================
-
 local gui = UI.new("ScreenGui", {
 	Name = "LobbyGui",
 	ResetOnSpawn = false,
@@ -127,239 +71,946 @@ local gui = UI.new("ScreenGui", {
 	Parent = playerGui,
 })
 
-local backdrop = UI.new("Frame", {
+local bg = UI.new("Frame", {
 	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = T.Bg,
-	BackgroundTransparency = 0.32,
+	BackgroundColor3 = P.Bg,
+	BorderSizePixel = 0,
 	Parent = gui,
 }, {
-	UI.gradient(Color3.fromRGB(26, 10, 26), Color3.fromRGB(8, 8, 16), 120),
+	UI.gradient(Color3.fromRGB(18, 9, 26), Color3.fromRGB(5, 5, 10), 125),
 })
 
-local header = UI.new("Frame", {
+-- แสง Ambient ม่วง/ชมพูจาง ๆ ด้านหลัง
+UI.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.28, 0.25),
+	Size = UDim2.fromOffset(720, 420),
+	Rotation = -18,
+	BackgroundColor3 = Color3.fromRGB(110, 42, 120),
+	BackgroundTransparency = 0.90,
+	BorderSizePixel = 0,
+	Parent = bg,
+}, { UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+
+UI.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.75, 0.55),
+	Size = UDim2.fromOffset(620, 480),
+	Rotation = 22,
+	BackgroundColor3 = Color3.fromRGB(48, 86, 150),
+	BackgroundTransparency = 0.92,
+	BorderSizePixel = 0,
+	Parent = bg,
+}, { UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+
+-- Wrapper กลางจอ (กว้างสูงสุด 1080, ย่ออัตโนมัติบนจอเล็ก)
+local container = UI.new("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 26),
-	Size = UDim2.new(0.94, 0, 0, 114),
+	Position = UDim2.new(0.5, 0, 0, 0),
+	Size = UDim2.new(0, 1060, 1, 0),
 	BackgroundTransparency = 1,
-	Parent = backdrop,
-}, {
-	UI.new("UISizeConstraint", { MaxSize = Vector2.new(760, 114) }),
+	Parent = bg,
 })
 
-local titleLabel = UI.label({
-	Size = UDim2.new(1, 0, 0, 56),
-	Text = Config.GameName,
-	TextSize = 50,
-	TextXAlignment = Enum.TextXAlignment.Center,
-	TextColor3 = T.Text,
-	Parent = header,
-})
-local titleStroke = UI.stroke(T.Accent, 2, 0.25)
-titleStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-titleStroke.Parent = titleLabel
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = container
+local function updateScale()
+	local vp = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	local s = math.min(1, (vp.X - 24) / 1060)
+	uiScale.Scale = math.max(0.55, s)
+end
+updateScale()
+if Workspace.CurrentCamera then
+	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
 
-local summaryPill = UI.new("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 60),
-	Size = UDim2.fromOffset(330, 28),
-	BackgroundColor3 = T.Panel,
-	BackgroundTransparency = 0.15,
-	Parent = header,
-}, {
-	UI.corner(14),
-	UI.stroke(T.Stroke, 1, 0.2),
+-- =========================================================
+-- 1) TOP BAR
+-- =========================================================
+local topBar = UI.new("Frame", {
+	Position = UDim2.fromOffset(0, 16),
+	Size = UDim2.new(1, 0, 0, 44),
+	BackgroundTransparency = 1,
+	Parent = container,
 })
-local summaryLabel = UI.label({
+
+local brandPill = UI.new("Frame", {
+	Position = UDim2.fromOffset(0, 4),
+	Size = UDim2.fromOffset(108, 34),
+	BackgroundColor3 = Color3.fromRGB(18, 34, 58),
+	Parent = topBar,
+}, {
+	UI.corner(10),
+	UI.stroke(P.Cyan, 1.3, 0.2),
+})
+UI.label({
 	Size = UDim2.fromScale(1, 1),
-	Text = "กำลังโหลดสถานะเซิร์ฟ...",
-	TextSize = 13,
-	TextColor3 = T.SubText,
-	TextXAlignment = Enum.TextXAlignment.Center,
-	Parent = summaryPill,
-})
-
-local mockBadge = UI.label({
-	Position = UDim2.new(0, 0, 0, 92),
-	Size = UDim2.new(1, 0, 0, 18),
-	Text = "โหมดทดสอบ Studio — ข้อมูลจำลอง (คลิกเข้าเซิร์ฟเพื่อทดสอบหน้าโหลดวาปได้)",
-	TextSize = 12,
-	TextColor3 = T.Yellow,
-	TextXAlignment = Enum.TextXAlignment.Center,
-	Visible = false,
-	Parent = header,
-})
-
--- แถบเครื่องมือ: เข้าด่วน + รีเฟรช
-local toolbar = UI.new("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 146),
-	Size = UDim2.new(0.94, 0, 0, 42),
-	BackgroundTransparency = 1,
-	Parent = backdrop,
-}, {
-	UI.new("UISizeConstraint", { MaxSize = Vector2.new(760, 42) }),
-})
-
-local quickJoinBtn = UI.button({
-	Position = UDim2.fromOffset(0, 0),
-	Size = UDim2.fromOffset(220, 40),
-	Text = "⚡ เข้าด่วน (Quick Join)",
+	Text = "AUGUST",
 	TextSize = 15,
-	BackgroundColor3 = T.Accent,
-	Parent = toolbar,
+	TextColor3 = P.Cyan,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Parent = brandPill,
 })
-UI.stroke(T.Accent, 1, 0.2).Parent = quickJoinBtn
+
+UI.label({
+	Position = UDim2.fromOffset(120, 6),
+	Size = UDim2.fromOffset(180, 30),
+	Text = "Server Portal",
+	TextSize = 16,
+	Font = UI.FontRegular,
+	TextColor3 = P.Text,
+	Parent = topBar,
+})
+
+local playerPill = UI.new("Frame", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, 0, 0.5, 0),
+	Size = UDim2.fromOffset(162, 36),
+	BackgroundColor3 = P.Card,
+	Parent = topBar,
+}, {
+	UI.corner(18),
+	UI.stroke(P.CardStroke, 1, 0.15),
+})
+
+UI.new("ImageLabel", {
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 4, 0.5, 0),
+	Size = UDim2.fromOffset(28, 28),
+	BackgroundColor3 = P.Track,
+	Image = avatarThumb(LocalPlayer.UserId),
+	Parent = playerPill,
+}, { UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+
+UI.label({
+	Position = UDim2.fromOffset(40, 0),
+	Size = UDim2.new(1, -50, 1, 0),
+	Text = LocalPlayer.DisplayName,
+	TextSize = 13,
+	TextColor3 = P.Text,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	Parent = playerPill,
+})
 
 local refreshBtn = UI.button({
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -172, 0.5, 0),
+	Size = UDim2.fromOffset(36, 36),
+	BackgroundColor3 = P.Card,
+	Text = "↻",
+	TextSize = 19,
+	TextColor3 = P.Text,
+	Parent = topBar,
+})
+UI.corner(18).Parent = refreshBtn
+UI.stroke(P.CardStroke, 1, 0.15).Parent = refreshBtn
+
+local warpTopBtn = UI.button({
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -216, 0.5, 0),
+	Size = UDim2.fromOffset(92, 34),
+	BackgroundColor3 = P.Card,
+	Text = "🧭 PlaceId",
+	TextSize = 12,
+	TextColor3 = P.Purple,
+	Visible = false,
+	Parent = topBar,
+})
+UI.corner(17).Parent = warpTopBtn
+UI.stroke(P.Purple, 1, 0.35).Parent = warpTopBtn
+
+-- =========================================================
+-- 2) SCROLL CONTENT (Hero + Mode Tabs + Filter + 5-Col Grid)
+-- =========================================================
+local pageScroll = UI.new("ScrollingFrame", {
+	Position = UDim2.fromOffset(0, 70),
+	Size = UDim2.new(1, 0, 1, -80),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 5,
+	ScrollBarImageColor3 = P.CardStroke,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	Parent = container,
+}, {
+	UI.new("UIListLayout", {
+		Padding = UDim.new(0, 14),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}),
+	UI.new("UIPadding", { PaddingBottom = UDim.new(0, 28) }),
+})
+
+-- Hero Row
+local hero = UI.new("Frame", {
+	LayoutOrder = 1,
+	Size = UDim2.new(1, 0, 0, 200),
+	BackgroundTransparency = 1,
+	Parent = pageScroll,
+})
+
+-- โลโก้ AUGUST TOWN ซ้ายมือ
+local logoCard = UI.new("Frame", {
+	Position = UDim2.fromOffset(0, 14),
+	Size = UDim2.fromOffset(210, 168),
+	BackgroundColor3 = Color3.fromRGB(14, 24, 42),
+	BackgroundTransparency = 0.25,
+	Parent = hero,
+}, {
+	UI.corner(22),
+	UI.stroke(P.Cyan, 1.8, 0.35),
+	UI.gradient(Color3.fromRGB(24, 42, 76), Color3.fromRGB(28, 12, 34), 135),
+})
+
+UI.label({
+	Position = UDim2.fromOffset(0, 28),
+	Size = UDim2.new(1, 0, 0, 48),
+	Text = "AUGUST",
+	TextSize = 36,
+	Font = Enum.Font.GothamBlack,
+	TextColor3 = Color3.fromRGB(215, 242, 255),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Parent = logoCard,
+})
+UI.label({
+	Position = UDim2.fromOffset(0, 72),
+	Size = UDim2.new(1, 0, 0, 44),
+	Text = "TOWN",
+	TextSize = 38,
+	Font = Enum.Font.GothamBlack,
+	TextColor3 = P.Pink,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Parent = logoCard,
+})
+UI.label({
+	Position = UDim2.fromOffset(0, 124),
+	Size = UDim2.new(1, 0, 0, 20),
+	Text = "✦ ROLEPLAY • FIVE M ✦",
+	TextSize = 11,
+	TextColor3 = P.Cyan,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Parent = logoCard,
+})
+
+-- ข้อความกลาง Hero
+local heroMid = UI.new("Frame", {
+	Position = UDim2.fromOffset(240, 8),
+	Size = UDim2.new(1, -550, 1, -8),
+	BackgroundTransparency = 1,
+	Parent = hero,
+})
+
+local modeStatusPill = UI.new("Frame", {
+	Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.fromOffset(170, 26),
+	BackgroundColor3 = Color3.fromRGB(16, 40, 52),
+	Parent = heroMid,
+}, {
+	UI.corner(13),
+	UI.stroke(P.Cyan, 1, 0.35),
+})
+local modeStatusText = UI.label({
+	Size = UDim2.fromScale(1, 1),
+	Text = "● โหมดเทรนนิ่ง เปิดอยู่",
+	TextSize = 12,
+	TextColor3 = P.Cyan,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Parent = modeStatusPill,
+})
+
+local heroHeadline = UI.label({
+	Position = UDim2.fromOffset(0, 34),
+	Size = UDim2.new(1, 0, 0, 76),
+	Text = "เลือกเซิร์ฟเวอร์เทรนนิ่ง\nที่ต้องการเข้าเล่น",
+	TextSize = 30,
+	TextWrapped = true,
+	TextColor3 = P.Text,
+	Parent = heroMid,
+})
+
+local heroSub = UI.label({
+	Position = UDim2.fromOffset(0, 114),
+	Size = UDim2.new(1, 0, 0, 20),
+	Text = "5 ห้อง ห้องละ 50 คน • ซ้อมคอมโบและดวล 1v1 ถึง 5v5",
+	TextSize = 13,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	Parent = heroMid,
+})
+
+local bestRoomBtn = UI.button({
+	Position = UDim2.fromOffset(0, 142),
+	Size = UDim2.fromOffset(238, 48),
+	BackgroundColor3 = P.Pink,
+	Text = "",
+	Parent = heroMid,
+})
+UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }).Parent = bestRoomBtn
+
+UI.label({
+	Position = UDim2.fromOffset(20, 7),
+	Size = UDim2.fromOffset(170, 18),
+	Text = "เข้าห้องที่ดีที่สุดทันที",
+	TextSize = 14,
+	TextColor3 = Color3.fromRGB(20, 8, 16),
+	Parent = bestRoomBtn,
+})
+local bestRoomSub = UI.label({
+	Position = UDim2.fromOffset(20, 25),
+	Size = UDim2.fromOffset(170, 16),
+	Text = "ห้อง #1 มี 0/50 คน",
+	TextSize = 11,
+	Font = UI.FontRegular,
+	TextColor3 = Color3.fromRGB(48, 18, 36),
+	Parent = bestRoomBtn,
+})
+local bestArrow = UI.new("Frame", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -8, 0.5, 0),
+	Size = UDim2.fromOffset(32, 32),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	BackgroundTransparency = 0.72,
+	Parent = bestRoomBtn,
+}, { UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+UI.label({
+	Size = UDim2.fromScale(1, 1),
+	Text = "›",
+	TextSize = 22,
+	TextColor3 = Color3.fromRGB(20, 8, 16),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Parent = bestArrow,
+})
+
+-- การ์ด Stats ขวามือ
+local statsCard = UI.new("Frame", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, 0, 0.5, 0),
+	Size = UDim2.fromOffset(290, 182),
+	BackgroundColor3 = P.Card,
+	BackgroundTransparency = 0.08,
+	Parent = hero,
+}, {
+	UI.corner(18),
+	UI.stroke(P.CardStroke, 1.2, 0.15),
+	UI.padding(18),
+})
+
+local totalPlayersNum = UI.label({
+	Size = UDim2.fromOffset(120, 34),
+	Text = "0",
+	TextSize = 28,
+	TextColor3 = P.Pink,
+	Parent = statsCard,
+})
+UI.label({
+	Position = UDim2.fromOffset(0, 34),
+	Size = UDim2.fromOffset(120, 18),
+	Text = "ผู้เล่นออนไลน์",
+	TextSize = 12,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	Parent = statsCard,
+})
+
+local availRoomsNum = UI.label({
+	Position = UDim2.fromOffset(132, 0),
+	Size = UDim2.fromOffset(120, 34),
+	Text = "0",
+	TextSize = 28,
+	TextColor3 = P.Cyan,
+	Parent = statsCard,
+})
+UI.label({
+	Position = UDim2.fromOffset(132, 34),
+	Size = UDim2.fromOffset(120, 18),
+	Text = "ห้องที่ยังเข้าได้",
+	TextSize = 12,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	Parent = statsCard,
+})
+
+UI.new("Frame", {
+	Position = UDim2.fromOffset(0, 66),
+	Size = UDim2.new(1, 0, 0, 1),
+	BackgroundColor3 = P.CardStroke,
+	BorderSizePixel = 0,
+	Parent = statsCard,
+})
+
+UI.label({
+	Position = UDim2.fromOffset(0, 78),
+	Size = UDim2.new(1, 0, 0, 18),
+	Text = "ทีมงานออนไลน์",
+	TextSize = 12,
+	TextColor3 = P.Text,
+	Parent = statsCard,
+})
+
+local adminListLabel = UI.label({
+	Position = UDim2.fromOffset(0, 100),
+	Size = UDim2.new(1, 0, 0, 46),
+	Text = "ยังไม่มีทีมงานออนไลน์ในขณะนี้",
+	TextSize = 12,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	TextWrapped = true,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	Parent = statsCard,
+})
+
+-- =========================================================
+-- 3) MODE TABS (เทรนนิ่ง / August Roleplay)
+-- =========================================================
+local modeRow = UI.new("Frame", {
+	LayoutOrder = 2,
+	Size = UDim2.new(1, 0, 0, 74),
+	BackgroundTransparency = 1,
+	Parent = pageScroll,
+})
+
+local function makeModeTab(xScale: number, xOffset: number, icon: string, title: string, desc: string, accent: Color3)
+	local btn = UI.new("TextButton", {
+		Position = UDim2.new(xScale, xOffset, 0, 0),
+		Size = UDim2.new(0.5, -8, 1, 0),
+		BackgroundColor3 = P.Card,
+		Text = "",
+		AutoButtonColor = true,
+		Parent = modeRow,
+	}, {
+		UI.corner(14),
+	})
+	local st = UI.stroke(P.CardStroke, 1.4, 0.2)
+	st.Parent = btn
+
+	local iconBox = UI.new("Frame", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 16, 0.5, 0),
+		Size = UDim2.fromOffset(44, 44),
+		BackgroundColor3 = accent,
+		BackgroundTransparency = 0.82,
+		Parent = btn,
+	}, {
+		UI.corner(12),
+		UI.stroke(accent, 1, 0.45),
+	})
+	UI.label({
+		Size = UDim2.fromScale(1, 1),
+		Text = icon,
+		TextSize = 20,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = iconBox,
+	})
+
+	UI.label({
+		Position = UDim2.fromOffset(72, 16),
+		Size = UDim2.new(1, -210, 0, 22),
+		Text = title,
+		TextSize = 16,
+		TextColor3 = P.Text,
+		Parent = btn,
+	})
+	UI.label({
+		Position = UDim2.fromOffset(72, 38),
+		Size = UDim2.new(1, -210, 0, 18),
+		Text = desc,
+		TextSize = 12,
+		Font = UI.FontRegular,
+		TextColor3 = P.Sub,
+		Parent = btn,
+	})
+
+	local badge = UI.new("Frame", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -16, 0.5, 0),
+		Size = UDim2.fromOffset(118, 28),
+		BackgroundColor3 = accent,
+		BackgroundTransparency = 0.84,
+		Parent = btn,
+	}, {
+		UI.corner(8),
+		UI.stroke(accent, 1, 0.35),
+	})
+	local badgeText = UI.label({
+		Size = UDim2.fromScale(1, 1),
+		Text = "เปิดอยู่",
+		TextSize = 11,
+		TextColor3 = accent,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = badge,
+	})
+
+	return btn, st, badgeText
+end
+
+local tabTrainBtn, tabTrainStroke, tabTrainBadge = makeModeTab(0, 0, "⚔️", "เทรนนิ่ง", "ซ้อมคอมโบและดวล 1v1 ถึง 5v5", P.Cyan)
+local tabRpBtn, tabRpStroke, tabRpBadge = makeModeTab(0.5, 8, "🏠", "August Roleplay", "เมืองหลัก • โซน RP & ทำงาน", P.Gold)
+
+-- =========================================================
+-- 4) SORT / HIDE FULL / SEARCH BAR
+-- =========================================================
+local filterRow = UI.new("Frame", {
+	LayoutOrder = 3,
+	Size = UDim2.new(1, 0, 0, 38),
+	BackgroundTransparency = 1,
+	Parent = pageScroll,
+})
+
+local sortPillBar = UI.new("Frame", {
+	Size = UDim2.fromOffset(252, 36),
+	BackgroundColor3 = P.Card,
+	Parent = filterRow,
+}, {
+	UI.corner(10),
+	UI.stroke(P.CardStroke, 1, 0.25),
+	UI.padding(3),
+	UI.new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		Padding = UDim.new(0, 3),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}),
+})
+
+local function makeSortBtn(order: number, text: string, width: number)
+	return UI.button({
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(width, 30),
+		BackgroundColor3 = P.Card,
+		Text = text,
+		TextSize = 12,
+		TextColor3 = P.Sub,
+		Parent = sortPillBar,
+	})
+end
+
+local sortIdBtn = makeSortBtn(1, "เลขห้อง", 74)
+local sortHighBtn = makeSortBtn(2, "คนเยอะสุด", 88)
+local sortFreeBtn = makeSortBtn(3, "ว่างมาก", 78)
+
+local hideFullBtn = UI.button({
+	Position = UDim2.fromOffset(266, 1),
+	Size = UDim2.fromOffset(124, 34),
+	BackgroundColor3 = P.Card,
+	Text = "☐ ซ่อนห้องเต็ม",
+	TextSize = 12,
+	TextColor3 = P.Text,
+	Parent = filterRow,
+})
+UI.stroke(P.CardStroke, 1, 0.25).Parent = hideFullBtn
+
+local foundCountLabel = UI.label({
+	Position = UDim2.fromOffset(404, 0),
+	Size = UDim2.fromOffset(110, 36),
+	Text = "พบ 0 ห้อง",
+	TextSize = 12,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	Parent = filterRow,
+})
+
+local searchInput = UI.new("TextBox", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, 0, 0.5, 0),
+	Size = UDim2.fromOffset(268, 36),
+	BackgroundColor3 = P.Card,
+	Text = "",
+	PlaceholderText = "🔍 ค้นหาเลขห้อง หรือชื่อเพื่อน",
+	PlaceholderColor3 = P.Sub,
+	TextColor3 = P.Text,
+	TextSize = 13,
+	Font = UI.FontRegular,
+	ClearTextOnFocus = false,
+	Parent = filterRow,
+}, {
+	UI.corner(18),
+	UI.stroke(P.CardStroke, 1, 0.2),
+	UI.new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }),
+})
+
+-- =========================================================
+-- 5) 5-COLUMN ROOM CARD GRID
+-- =========================================================
+local grid = UI.new("Frame", {
+	LayoutOrder = 4,
+	Size = UDim2.new(1, 0, 0, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 1,
+	Parent = pageScroll,
+}, {
+	UI.new("UIGridLayout", {
+		CellSize = UDim2.fromOffset(202, 248),
+		CellPadding = UDim2.fromOffset(12, 12),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		FillDirectionMaxCells = 5,
+	}),
+})
+
+-- =========================================================
+-- 6) MODAL: QUEUE SYSTEM GUI (ภาพ 2)
+-- =========================================================
+local queueOverlay = UI.new("Frame", {
+	Name = "QueueOverlay",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+	BackgroundTransparency = 0.45,
+	Visible = false,
+	ZIndex = 40,
+	Parent = gui,
+})
+
+local queueModal = UI.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(440, 290),
+	BackgroundColor3 = Color3.fromRGB(12, 16, 28),
+	ZIndex = 41,
+	Parent = queueOverlay,
+}, {
+	UI.corner(18),
+	UI.stroke(P.Cyan, 2, 0.15),
+	UI.padding(22),
+})
+
+local qBadge = UI.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 0),
+	Size = UDim2.fromOffset(156, 26),
+	BackgroundColor3 = Color3.fromRGB(16, 44, 62),
+	ZIndex = 42,
+	Parent = queueModal,
+}, {
+	UI.corner(13),
+	UI.stroke(P.Cyan, 1, 0.3),
+})
+UI.label({
+	Size = UDim2.fromScale(1, 1),
+	Text = "QUEUE SYSTEM",
+	TextSize = 12,
+	TextColor3 = P.Cyan,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qBadge,
+})
+
+local qSpinner = UI.label({
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 36),
+	Size = UDim2.fromOffset(44, 40),
+	Text = "◐",
+	TextSize = 34,
+	TextColor3 = P.Cyan,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 42,
+	Parent = queueModal,
+})
+
+local qTitle = UI.label({
+	Position = UDim2.fromOffset(0, 82),
+	Size = UDim2.new(1, 0, 0, 28),
+	Text = "กำลังเข้าเซิร์ฟ...",
+	TextSize = 21,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextColor3 = P.Text,
+	ZIndex = 42,
+	Parent = queueModal,
+})
+
+local qInfoBox = UI.new("Frame", {
+	Position = UDim2.fromOffset(0, 120),
+	Size = UDim2.new(1, 0, 0, 56),
+	BackgroundColor3 = P.Bg,
+	ZIndex = 42,
+	Parent = queueModal,
+}, {
+	UI.corner(12),
+	UI.stroke(P.CardStroke, 1, 0.2),
+})
+
+local qPosLabel = UI.label({
+	Position = UDim2.fromOffset(0, 8),
+	Size = UDim2.new(0.34, 0, 0, 22),
+	Text = "1 / 1",
+	TextSize = 18,
+	TextColor3 = P.Pink,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qInfoBox,
+})
+UI.label({
+	Position = UDim2.fromOffset(0, 32),
+	Size = UDim2.new(0.34, 0, 0, 16),
+	Text = "ลำดับคิว",
+	TextSize = 11,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qInfoBox,
+})
+
+local qPlayersLabel = UI.label({
+	Position = UDim2.new(0.33, 0, 0, 8),
+	Size = UDim2.new(0.34, 0, 0, 22),
+	Text = "0/50",
+	TextSize = 18,
+	TextColor3 = P.Cyan,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qInfoBox,
+})
+UI.label({
+	Position = UDim2.new(0.33, 0, 0, 32),
+	Size = UDim2.new(0.34, 0, 0, 16),
+	Text = "ผู้เล่นในห้อง",
+	TextSize = 11,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qInfoBox,
+})
+
+local qTimerLabel = UI.label({
+	Position = UDim2.new(0.66, 0, 0, 8),
+	Size = UDim2.new(0.34, 0, 0, 22),
+	Text = "00:00",
+	TextSize = 18,
+	TextColor3 = P.Text,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qInfoBox,
+})
+UI.label({
+	Position = UDim2.new(0.66, 0, 0, 32),
+	Size = UDim2.new(0.34, 0, 0, 16),
+	Text = "เวลารอคิว",
+	TextSize = 11,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 43,
+	Parent = qInfoBox,
+})
+
+local qSub = UI.label({
+	Position = UDim2.fromOffset(0, 184),
+	Size = UDim2.new(1, 0, 0, 20),
+	Text = "เมื่อถึงคิว ระบบจะวาปไปยัง Place ปลายทางอัตโนมัติ",
+	TextSize = 12,
+	Font = UI.FontRegular,
+	TextColor3 = P.Sub,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	ZIndex = 42,
+	Parent = queueModal,
+})
+
+local qCancelBtn = UI.button({
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.fromScale(0.5, 1),
+	Size = UDim2.new(1, 0, 0, 42),
+	BackgroundColor3 = Color3.fromRGB(72, 22, 34),
+	Text = "✕ ยกเลิก (Cancel)",
+	TextSize = 15,
+	TextColor3 = Color3.fromRGB(255, 168, 182),
+	ZIndex = 42,
+	Parent = queueModal,
+})
+UI.stroke(P.Red, 1.2, 0.2).Parent = qCancelBtn
+qCancelBtn.Activated:Connect(function()
+	LeaveRemote:FireServer()
+end)
+
+-- =========================================================
+-- 7) MODAL: รายชื่อผู้เล่นในห้อง
+-- =========================================================
+local rosterOverlay = UI.new("Frame", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+	BackgroundTransparency = 0.5,
+	Visible = false,
+	ZIndex = 35,
+	Parent = gui,
+})
+
+local rosterModal = UI.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(380, 400),
+	BackgroundColor3 = P.Card,
+	ZIndex = 36,
+	Parent = rosterOverlay,
+}, {
+	UI.corner(16),
+	UI.stroke(P.Cyan, 1.4, 0.25),
+	UI.padding(16),
+})
+
+local rosterTitle = UI.label({
+	Size = UDim2.new(1, -36, 0, 26),
+	Text = "รายชื่อผู้เล่น",
+	TextSize = 17,
+	ZIndex = 37,
+	Parent = rosterModal,
+})
+local rosterClose = UI.button({
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.fromScale(1, 0),
-	Size = UDim2.fromOffset(130, 40),
-	Text = "🔄 รีเฟรช",
-	TextSize = 14,
-	BackgroundColor3 = T.PanelLight,
-	Parent = toolbar,
+	Size = UDim2.fromOffset(28, 28),
+	BackgroundColor3 = P.CardAlt,
+	Text = "✕",
+	TextSize = 13,
+	ZIndex = 37,
+	Parent = rosterModal,
 })
-UI.stroke(T.Stroke, 1, 0.2).Parent = refreshBtn
+rosterClose.Activated:Connect(function()
+	rosterOverlay.Visible = false
+end)
 
--- รายการเซิร์ฟเวอร์
-local list = UI.new("ScrollingFrame", {
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 198),
-	Size = UDim2.new(0.94, 0, 1, -338),
+local rosterScroll = UI.new("ScrollingFrame", {
+	Position = UDim2.fromOffset(0, 38),
+	Size = UDim2.new(1, 0, 1, -40),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 4,
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	CanvasSize = UDim2.new(),
-	Parent = backdrop,
+	ZIndex = 37,
+	Parent = rosterModal,
 }, {
-	UI.new("UISizeConstraint", { MaxSize = Vector2.new(760, math.huge) }),
-	UI.new("UIListLayout", {
-		Padding = UDim.new(0, 10),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-	}),
-	UI.new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 8) }),
+	UI.new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 
--- แถบวาปตรงด้วย PlaceId (เฉพาะแอดมิน / Studio / AllowDirectPlaceIdWarp = "all")
-local warpBar = UI.new("Frame", {
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -18),
-	Size = UDim2.new(0.94, 0, 0, 48),
-	BackgroundColor3 = T.Panel,
-	BackgroundTransparency = 0.08,
+local function openRoster(city: any)
+	rosterTitle.Text = string.format("รายชื่อผู้เล่น • %s (%d/%d)", city.Name, city.Players + city.Pending, city.Max)
+	for _, ch in rosterScroll:GetChildren() do
+		if ch:IsA("Frame") or ch:IsA("TextLabel") then
+			ch:Destroy()
+		end
+	end
+	local samples = city.SamplePlayers or {}
+	if #samples == 0 then
+		UI.label({
+			Size = UDim2.new(1, 0, 0, 40),
+			Text = "ยังไม่มีรายชื่อผู้เล่นออนไลน์ในห้องนี้",
+			TextSize = 13,
+			Font = UI.FontRegular,
+			TextColor3 = P.Sub,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			ZIndex = 38,
+			Parent = rosterScroll,
+		})
+	else
+		for idx, sp in samples do
+			local row = UI.new("Frame", {
+				LayoutOrder = idx,
+				Size = UDim2.new(1, -6, 0, 42),
+				BackgroundColor3 = P.CardAlt,
+				ZIndex = 38,
+				Parent = rosterScroll,
+			}, { UI.corner(10) })
+			UI.new("ImageLabel", {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 6, 0.5, 0),
+				Size = UDim2.fromOffset(30, 30),
+				BackgroundColor3 = P.Track,
+				Image = avatarThumb(sp.id),
+				ZIndex = 39,
+				Parent = row,
+			}, { UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+			UI.label({
+				Position = UDim2.fromOffset(44, 0),
+				Size = UDim2.new(1, -120, 1, 0),
+				Text = sp.name,
+				TextSize = 13,
+				TextColor3 = P.Text,
+				ZIndex = 39,
+				Parent = row,
+			})
+			if sp.isAdmin then
+				UI.label({
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -10, 0.5, 0),
+					Size = UDim2.fromOffset(66, 20),
+					Text = "🛡️ ทีมงาน",
+					TextSize = 11,
+					TextColor3 = P.Gold,
+					TextXAlignment = Enum.TextXAlignment.Right,
+					ZIndex = 39,
+					Parent = row,
+				})
+			end
+		end
+	end
+	rosterOverlay.Visible = true
+end
+
+-- =========================================================
+-- 8) POPUP: Admin Direct PlaceId Warp
+-- =========================================================
+local warpPopup = UI.new("Frame", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, 0, 0, 58),
+	Size = UDim2.fromOffset(320, 102),
+	BackgroundColor3 = P.Card,
 	Visible = false,
-	Parent = backdrop,
+	ZIndex = 32,
+	Parent = container,
 }, {
 	UI.corner(12),
-	UI.stroke(T.Stroke, 1, 0.2),
-	UI.new("UISizeConstraint", { MaxSize = Vector2.new(760, 48) }),
-	UI.padding(8),
+	UI.stroke(P.Purple, 1.3, 0.25),
+	UI.padding(12),
 })
-
+UI.label({
+	Size = UDim2.new(1, -24, 0, 20),
+	Text = "🧭 วาปตรงด้วย PlaceId",
+	TextSize = 13,
+	ZIndex = 33,
+	Parent = warpPopup,
+})
 local warpInput = UI.new("TextBox", {
-	Position = UDim2.fromOffset(4, 0),
-	Size = UDim2.new(1, -158, 1, 0),
-	BackgroundColor3 = T.Bg,
+	Position = UDim2.fromOffset(0, 30),
+	Size = UDim2.new(1, -92, 0, 38),
+	BackgroundColor3 = P.Bg,
 	Text = "",
-	PlaceholderText = "🧭 ใส่เลข PlaceId เพื่อวาปข้ามแมพโดยตรง...",
-	PlaceholderColor3 = T.SubText,
-	TextColor3 = T.Text,
-	TextSize = 14,
+	PlaceholderText = "กรอกเลข PlaceId...",
+	PlaceholderColor3 = P.Sub,
+	TextColor3 = P.Text,
+	TextSize = 13,
 	Font = UI.FontRegular,
 	ClearTextOnFocus = false,
-	Parent = warpBar,
+	ZIndex = 33,
+	Parent = warpPopup,
 }, {
 	UI.corner(8),
-	UI.stroke(T.Stroke, 1, 0.3),
+	UI.stroke(P.CardStroke, 1, 0.2),
 	UI.new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
 })
-
-local warpGoBtn = UI.button({
+local warpGo = UI.button({
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(1, 0),
-	Size = UDim2.new(0, 146, 1, 0),
-	Text = "วาปไป Place นี้",
-	TextSize = 14,
-	BackgroundColor3 = T.Accent2,
-	Parent = warpBar,
+	Position = UDim2.new(1, 0, 0, 30),
+	Size = UDim2.fromOffset(84, 38),
+	BackgroundColor3 = P.Purple,
+	Text = "วาปเลย",
+	TextSize = 13,
+	ZIndex = 33,
+	Parent = warpPopup,
 })
-warpGoBtn.Activated:Connect(function()
+warpGo.Activated:Connect(function()
 	local raw = (warpInput.Text or ""):gsub("%D", "")
 	local id = tonumber(raw)
 	if id and id > 0 then
+		warpPopup.Visible = false
 		DirectWarpRemote:FireServer(id)
 	end
 end)
-
--- แถบคิวด้านล่าง
-local queueBar = UI.new("Frame", {
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -76),
-	Size = UDim2.new(0.94, 0, 0, 82),
-	BackgroundColor3 = T.Panel,
-	Visible = false,
-	Parent = backdrop,
-}, {
-	UI.corner(14),
-	UI.stroke(T.Accent, 1.5, 0.15),
-	UI.new("UISizeConstraint", { MaxSize = Vector2.new(760, 82) }),
-})
-
-local queueTitle = UI.label({
-	Position = UDim2.new(0, 68, 0, 12),
-	Size = UDim2.new(1, -230, 0, 28),
-	Text = "",
-	TextSize = 20,
-	Parent = queueBar,
-})
-local queueSub = UI.label({
-	Position = UDim2.new(0, 68, 0, 44),
-	Size = UDim2.new(1, -230, 0, 22),
-	Text = "",
-	TextSize = 14,
-	Font = UI.FontRegular,
-	TextColor3 = T.SubText,
-	Parent = queueBar,
-})
-local spinner = UI.label({
-	Position = UDim2.new(0, 18, 0.5, -20),
-	Size = UDim2.new(0, 38, 0, 38),
-	Text = "◐",
-	TextSize = 32,
-	TextColor3 = T.Accent,
-	TextXAlignment = Enum.TextXAlignment.Center,
-	Parent = queueBar,
-})
-local leaveBtn = UI.button({
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -18, 0.5, 0),
-	Size = UDim2.new(0, 136, 0, 44),
-	Text = "ออกจากคิว",
-	TextSize = 15,
-	BackgroundColor3 = T.PanelLight,
-	Parent = queueBar,
-})
-leaveBtn.Activated:Connect(function()
-	LeaveRemote:FireServer()
+warpTopBtn.Activated:Connect(function()
+	warpPopup.Visible = not warpPopup.Visible
 end)
 
-local spinFrames = { "◐", "◓", "◑", "◒" }
-task.spawn(function()
-	local i = 1
-	while true do
-		task.wait(0.15)
-		i = i % #spinFrames + 1
-		spinner.Text = spinFrames[i]
-	end
-end)
-
--- แจ้งเตือน
+-- แจ้งเตือน Toast
 local toastHolder = UI.new("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 12),
-	Size = UDim2.new(0, 520, 0, 180),
+	Position = UDim2.new(0.5, 0, 0, 14),
+	Size = UDim2.fromOffset(480, 160),
 	BackgroundTransparency = 1,
 	ZIndex = 120,
 	Parent = gui,
@@ -372,386 +1023,545 @@ local toastHolder = UI.new("Frame", {
 })
 
 local function toast(text: string, kind: string?)
-	local color = T.Blue
+	local col = P.Cyan
 	if kind == "success" then
-		color = T.Green
+		col = Color3.fromRGB(70, 220, 130)
 	elseif kind == "error" then
-		color = T.Red
+		col = P.Red
 	end
 	local frame = UI.new("Frame", {
-		Size = UDim2.new(1, 0, 0, 40),
-		BackgroundColor3 = T.Panel,
-		BackgroundTransparency = 0.05,
+		Size = UDim2.new(1, 0, 0, 38),
+		BackgroundColor3 = P.Card,
+		BackgroundTransparency = 0.04,
 		ZIndex = 121,
 		Parent = toastHolder,
 	}, {
 		UI.corner(10),
-		UI.stroke(color, 1.5, 0),
+		UI.stroke(col, 1.4, 0.1),
 		UI.label({
 			Size = UDim2.new(1, -20, 1, 0),
-			Position = UDim2.new(0, 10, 0, 0),
+			Position = UDim2.fromOffset(10, 0),
 			Text = text,
-			TextSize = 14,
-			TextWrapped = true,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Center,
+			TextWrapped = true,
 			ZIndex = 122,
 		}),
 	})
-	task.delay(4.2, function()
+	task.delay(4, function()
 		if not frame.Parent then
 			return
 		end
-		TweenService:Create(frame, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
-		task.wait(0.32)
+		TweenService:Create(frame, TweenInfo.new(0.28), { BackgroundTransparency = 1 }):Play()
+		task.wait(0.3)
 		frame:Destroy()
 	end)
 end
 
--- การ์ดเซิร์ฟ
-type Card = {
-	frame: Frame,
-	name: TextLabel,
-	desc: TextLabel,
-	placeTag: TextLabel,
-	count: TextLabel,
-	fill: Frame,
-	queue: TextLabel,
-	status: TextLabel,
-	dot: Frame,
-	button: TextButton,
-}
-
-local cards: { [number]: Card } = {}
-local extraCards: { [number]: Frame } = {}
+-- =========================================================
+-- RENDER STATE & EVENTS
+-- =========================================================
+local activeCategory = "Training"
+local sortMode = "id" -- "id" | "high" | "free"
+local hideFull = false
+local searchText = ""
 local latestState: any = nil
+local queueLocalStart = 0
+local lastQueueCityId: number? = nil
 
-local function makeCard(cityId: number, order: number): Card
-	local frame = UI.new("Frame", {
-		Size = UDim2.new(1, -8, 0, 112),
-		BackgroundColor3 = T.Panel,
-		BackgroundTransparency = 0.06,
-		LayoutOrder = order,
-		Parent = list,
+local roomCards: { [number]: any } = {}
+
+local function getOrMakeCard(city: any)
+	local existing = roomCards[city.Id]
+	if existing then
+		return existing
+	end
+	local card = UI.new("Frame", {
+		BackgroundColor3 = P.Card,
+		BackgroundTransparency = 0.04,
+		Parent = grid,
 	}, {
-		UI.corner(14),
-		UI.stroke(T.Stroke, 1, 0.2),
+		UI.corner(16),
+	})
+	local st = UI.stroke(P.CardStroke, 1.2, 0.2)
+	st.Parent = card
+
+	local nameLbl = UI.label({
+		Position = UDim2.fromOffset(14, 12),
+		Size = UDim2.fromOffset(106, 22),
+		Text = city.Name,
+		TextSize = 16,
+		TextColor3 = P.Text,
+		Parent = card,
 	})
 
-	local dot = UI.new("Frame", {
-		Position = UDim2.new(0, 20, 0, 22),
-		Size = UDim2.new(0, 12, 0, 12),
-		BackgroundColor3 = T.Green,
-		Parent = frame,
-	}, { UI.corner(6) })
-
-	local name = UI.label({
-		Position = UDim2.new(0, 40, 0, 12),
-		Size = UDim2.new(0.36, 0, 0, 28),
-		Text = "",
-		TextSize = 22,
-		Parent = frame,
+	local tagLbl = UI.label({
+		Position = UDim2.fromOffset(14, 33),
+		Size = UDim2.fromOffset(106, 14),
+		Text = city.Tag or "",
+		TextSize = 10,
+		Font = UI.FontRegular,
+		TextColor3 = P.Gold,
+		Parent = card,
 	})
 
-	local placeTag = UI.label({
-		Position = UDim2.new(0.38, 0, 0, 16),
-		Size = UDim2.new(0.28, 0, 0, 20),
+	local pill = UI.new("Frame", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 12),
+		Size = UDim2.fromOffset(64, 22),
+		BackgroundColor3 = P.Cyan,
+		BackgroundTransparency = 0.84,
+		Parent = card,
+	}, { UI.corner(7) })
+	local pillStroke = UI.stroke(P.Cyan, 1, 0.45)
+	pillStroke.Parent = pill
+	local pillText = UI.label({
+		Size = UDim2.fromScale(1, 1),
+		Text = "คนน้อย",
+		TextSize = 11,
+		TextColor3 = P.Cyan,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = pill,
+	})
+
+	local gauge = UI.circularGauge(96, 8, P.Card, P.Track, P.Cyan)
+	gauge.root.AnchorPoint = Vector2.new(0.5, 0)
+	gauge.root.Position = UDim2.new(0.5, 0, 0, 52)
+	gauge.root.Parent = card
+
+	-- แถวรูปหัวผู้เล่น
+	local avatarRow = UI.new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 160),
+		Size = UDim2.new(1, -24, 0, 26),
+		BackgroundTransparency = 1,
+		Parent = card,
+	})
+
+	local avatarImgs: { ImageLabel } = {}
+	for i = 1, 5 do
+		local img = UI.new("ImageLabel", {
+			Position = UDim2.fromOffset(8 + (i - 1) * 19, 1),
+			Size = UDim2.fromOffset(24, 24),
+			BackgroundColor3 = P.Track,
+			Visible = false,
+			ZIndex = 10 - i,
+			Parent = avatarRow,
+		}, {
+			UI.new("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			UI.stroke(P.Card, 1.5, 0),
+		})
+		avatarImgs[i] = img
+	end
+	local plusLabel = UI.label({
+		Position = UDim2.fromOffset(112, 0),
+		Size = UDim2.fromOffset(56, 26),
 		Text = "",
 		TextSize = 11,
-		TextColor3 = T.SubText,
-		Parent = frame,
+		TextColor3 = P.Text,
+		Parent = avatarRow,
 	})
 
-	local status = UI.label({
-		Position = UDim2.new(0.55, 0, 0, 16),
-		Size = UDim2.new(0.45, -200, 0, 20),
-		Text = "",
-		TextSize = 13,
-		TextColor3 = T.SubText,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		Parent = frame,
-	})
-
-	local desc = UI.label({
-		Position = UDim2.new(0, 40, 0, 40),
-		Size = UDim2.new(1, -240, 0, 18),
-		Text = "",
-		TextSize = 13,
-		Font = UI.FontRegular,
-		TextColor3 = T.SubText,
-		Parent = frame,
-	})
-
-	local count = UI.label({
-		Position = UDim2.new(0, 20, 0, 62),
-		Size = UDim2.new(1, -230, 0, 18),
-		Text = "",
-		TextSize = 13,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = frame,
-	})
-
-	local queue = UI.label({
-		Position = UDim2.new(0, 20, 0, 62),
-		Size = UDim2.new(1, -230, 0, 18),
-		Text = "",
+	-- ปุ่มล่าง 2 ปุ่ม: รายชื่อ / เข้าร่วม
+	local rosterBtn = UI.button({
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 12, 1, -12),
+		Size = UDim2.new(0.42, -4, 0, 34),
+		BackgroundColor3 = P.Bg,
+		Text = "รายชื่อ",
 		TextSize = 12,
-		Font = UI.FontRegular,
-		TextColor3 = T.Yellow,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		Parent = frame,
+		TextColor3 = P.Text,
+		Parent = card,
 	})
+	UI.stroke(P.CardStroke, 1, 0.2).Parent = rosterBtn
 
-	local barBg = UI.new("Frame", {
-		Position = UDim2.new(0, 20, 0, 86),
-		Size = UDim2.new(1, -230, 0, 10),
-		BackgroundColor3 = T.PanelLight,
-		Parent = frame,
-	}, { UI.corner(5) })
-	local fill = UI.new("Frame", {
-		Size = UDim2.new(0, 0, 1, 0),
-		BackgroundColor3 = T.Green,
-		Parent = barBg,
-	}, { UI.corner(5) })
-
-	local button = UI.button({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -18, 0.5, 0),
-		Size = UDim2.new(0, 172, 0, 52),
-		Text = "เข้าเซิร์ฟ",
-		TextSize = 17,
-		Parent = frame,
+	local joinBtn = UI.button({
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -12, 1, -12),
+		Size = UDim2.new(0.58, -8, 0, 34),
+		BackgroundColor3 = P.CardAlt,
+		Text = "เข้าร่วม",
+		TextSize = 12,
+		TextColor3 = P.Text,
+		Parent = card,
 	})
-	button.Activated:Connect(function()
+	local joinStroke = UI.stroke(P.CardStroke, 1, 0.25)
+	joinStroke.Parent = joinBtn
+
+	local entry = {
+		cityId = city.Id,
+		data = city,
+		frame = card,
+		stroke = st,
+		nameLbl = nameLbl,
+		tagLbl = tagLbl,
+		pill = pill,
+		pillStroke = pillStroke,
+		pillText = pillText,
+		gauge = gauge,
+		avatarImgs = avatarImgs,
+		plusLabel = plusLabel,
+		rosterBtn = rosterBtn,
+		joinBtn = joinBtn,
+		joinStroke = joinStroke,
+	}
+
+	rosterBtn.Activated:Connect(function()
+		openRoster(entry.data)
+	end)
+	joinBtn.Activated:Connect(function()
 		if not latestState then
 			return
 		end
 		local mine = latestState.myQueue
-		if mine and mine.cityId == cityId then
+		if mine and mine.cityId == entry.cityId then
 			if not mine.teleporting then
 				LeaveRemote:FireServer()
 			end
 		else
-			JoinRemote:FireServer(cityId)
+			JoinRemote:FireServer(entry.cityId)
 		end
 	end)
 
-	return {
-		frame = frame,
-		name = name,
-		desc = desc,
-		placeTag = placeTag,
-		count = count,
-		fill = fill,
-		queue = queue,
-		status = status,
-		dot = dot,
-		button = button,
-	}
+	roomCards[city.Id] = entry
+	return entry
 end
 
-local function makeExtraCard(index: number, item: { Name: string, Description: string?, PlaceId: number }, order: number): Frame
-	local frame = UI.new("Frame", {
-		Size = UDim2.new(1, -8, 0, 74),
-		BackgroundColor3 = T.Panel,
-		BackgroundTransparency = 0.08,
-		LayoutOrder = order,
-		Parent = list,
-	}, {
-		UI.corner(12),
-		UI.stroke(T.Accent2, 1, 0.35),
-	})
-
-	UI.label({
-		Position = UDim2.fromOffset(20, 14),
-		Size = UDim2.new(1, -220, 0, 24),
-		Text = "🧭 " .. item.Name,
-		TextSize = 18,
-		TextColor3 = T.Text,
-		Parent = frame,
-	})
-	UI.label({
-		Position = UDim2.fromOffset(20, 40),
-		Size = UDim2.new(1, -220, 0, 20),
-		Text = (item.Description or "แมพพิเศษ") .. "  •  PlaceId: " .. tostring(item.PlaceId),
-		TextSize = 12,
-		Font = UI.FontRegular,
-		TextColor3 = T.SubText,
-		Parent = frame,
-	})
-	local btn = UI.button({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -18, 0.5, 0),
-		Size = UDim2.fromOffset(162, 42),
-		Text = "วาปไปแมพนี้",
-		TextSize = 15,
-		BackgroundColor3 = T.Accent2,
-		Parent = frame,
-	})
-	btn.Activated:Connect(function()
-		DirectWarpRemote:FireServer(item.PlaceId, item.Name)
-	end)
-	extraCards[index] = frame
-	return frame
-end
-
-quickJoinBtn.Activated:Connect(function()
-	if not latestState or not latestState.cities then
-		return
+local function roomStatusStyle(players: number, maxP: number): (string, Color3)
+	local ratio = if maxP > 0 then players / maxP else 0
+	if players >= maxP then
+		return "เต็ม", P.Red
+	elseif ratio >= 0.80 then
+		return "ใกล้เต็ม", P.Pink
+	elseif ratio >= 0.55 then
+		return "กำลังดี", P.Purple
+	else
+		return "คนน้อย", P.Cyan
 	end
-	local bestId: number? = nil
+end
+
+local function findBestCity(cities: { any }, category: string)
+	local best = nil
 	local bestPlayers = -1
-	for _, city in latestState.cities do
-		local playersNow = city.Players + city.Pending
-		local canJoin = playersNow < city.Max and (latestState.mock == true or city.Configured)
-		if canJoin and playersNow > bestPlayers then
-			bestPlayers = playersNow
-			bestId = city.Id
+	for _, c in cities do
+		if (c.Category or "Roleplay") == category then
+			local p = c.Players + c.Pending
+			if p < c.Max and p > bestPlayers then
+				bestPlayers = p
+				best = c
+			end
 		end
 	end
-	if not bestId and #latestState.cities > 0 then
-		bestId = latestState.cities[1].Id
+	if not best then
+		for _, c in cities do
+			if (c.Category or "Roleplay") == category then
+				best = c
+				break
+			end
+		end
 	end
-	if bestId then
-		JoinRemote:FireServer(bestId)
+	return best
+end
+
+local render: (state: any) -> ()
+
+local function updateFilterChrome()
+	local isTrain = (activeCategory == "Training")
+	tabTrainStroke.Color = if isTrain then P.Cyan else P.CardStroke
+	tabTrainStroke.Thickness = if isTrain then 1.8 else 1.2
+	tabTrainBtn.BackgroundColor3 = if isTrain then Color3.fromRGB(16, 28, 38) else P.Card
+
+	tabRpStroke.Color = if not isTrain then P.Gold else P.CardStroke
+	tabRpStroke.Thickness = if not isTrain then 1.8 else 1.2
+	tabRpBtn.BackgroundColor3 = if not isTrain then Color3.fromRGB(26, 22, 34) else P.Card
+
+	if isTrain then
+		modeStatusText.Text = "● โหมดเทรนนิ่ง เปิดอยู่"
+		modeStatusText.TextColor3 = P.Cyan
+		heroHeadline.Text = "เลือกเซิร์ฟเวอร์เทรนนิ่ง\nที่ต้องการเข้าเล่น"
+	else
+		modeStatusText.Text = "● August Roleplay เปิดอยู่"
+		modeStatusText.TextColor3 = P.Gold
+		heroHeadline.Text = "เลือกเซิร์ฟเวอร์ Roleplay\nที่ต้องการเข้าเล่น"
+	end
+
+	sortIdBtn.BackgroundColor3 = if sortMode == "id" then P.Pink else P.Card
+	sortIdBtn.TextColor3 = if sortMode == "id" then Color3.fromRGB(20, 8, 16) else P.Sub
+	sortHighBtn.BackgroundColor3 = if sortMode == "high" then P.Pink else P.Card
+	sortHighBtn.TextColor3 = if sortMode == "high" then Color3.fromRGB(20, 8, 16) else P.Sub
+	sortFreeBtn.BackgroundColor3 = if sortMode == "free" then P.Pink else P.Card
+	sortFreeBtn.TextColor3 = if sortMode == "free" then Color3.fromRGB(20, 8, 16) else P.Sub
+
+	hideFullBtn.Text = if hideFull then "☑ ซ่อนห้องเต็ม" else "☐ ซ่อนห้องเต็ม"
+	hideFullBtn.TextColor3 = if hideFull then P.Cyan else P.Text
+end
+
+function render(state: any)
+	latestState = state
+	updateFilterChrome()
+	warpTopBtn.Visible = (state.canDirectWarp == true)
+
+	local cities = state.cities or {}
+	local totalOnline = 0
+	local openRooms = 0
+	local trainCount = 0
+	local rpCount = 0
+
+	for _, c in cities do
+		local p = math.min((c.Players or 0) + (c.Pending or 0), c.Max or 50)
+		totalOnline += p
+		if p < (c.Max or 50) then
+			openRooms += 1
+		end
+		if (c.Category or "Roleplay") == "Training" then
+			trainCount += 1
+		else
+			rpCount += 1
+		end
+	end
+
+	totalPlayersNum.Text = UI.formatNumber(totalOnline)
+	availRoomsNum.Text = tostring(openRooms)
+	tabTrainBadge.Text = string.format("เปิดอยู่ • %d ห้อง", trainCount)
+	tabRpBadge.Text = string.format("เปิดอยู่ • %d ห้อง", rpCount)
+
+	if activeCategory == "Training" then
+		heroSub.Text = string.format("%d ห้อง ห้องละ 50 คน • ซ้อมคอมโบและดวล 1v1 ถึง 5v5", trainCount)
+	else
+		heroSub.Text = string.format("%d ห้อง ห้องละ 50 คน • เมืองหลัก โซน RP & ทำงานดำได้", rpCount)
+	end
+
+	local admins = state.adminsOnline or {}
+	if #admins == 0 then
+		adminListLabel.Text = "ยังไม่มีทีมงานออนไลน์ในขณะนี้"
+		adminListLabel.TextColor3 = P.Sub
+	else
+		local names = {}
+		for i = 1, math.min(#admins, 4) do
+			table.insert(names, "🛡️ " .. admins[i].name)
+		end
+		adminListLabel.Text = table.concat(names, "  •  ")
+		adminListLabel.TextColor3 = P.Gold
+	end
+
+	local best = findBestCity(cities, activeCategory)
+	if best then
+		local bp = math.min(best.Players + best.Pending, best.Max)
+		bestRoomSub.Text = string.format("%s มี %d/%d คน", best.Name, bp, best.Max)
+	end
+
+	-- กรอง & เรียงห้องตามโหมด
+	local q = string.lower(searchText)
+	local visibleList = {}
+	for _, c in cities do
+		if (c.Category or "Roleplay") ~= activeCategory then
+			continue
+		end
+		local p = math.min(c.Players + c.Pending, c.Max)
+		if hideFull and p >= c.Max then
+			continue
+		end
+		if q ~= "" then
+			local match = string.find(string.lower(c.Name), q, 1, true) ~= nil
+			if not match and c.SamplePlayers then
+				for _, sp in c.SamplePlayers do
+					if string.find(string.lower(sp.name), q, 1, true) ~= nil then
+						match = true
+						break
+					end
+				end
+			end
+			if not match then
+				continue
+			end
+		end
+		table.insert(visibleList, c)
+	end
+
+	table.sort(visibleList, function(a, b)
+		local pa = a.Players + a.Pending
+		local pb = b.Players + b.Pending
+		if sortMode == "high" then
+			if pa ~= pb then return pa > pb end
+		elseif sortMode == "free" then
+			local fa = a.Max - pa
+			local fb = b.Max - pb
+			if fa ~= fb then return fa > fb end
+		end
+		return a.Id < b.Id
+	end)
+
+	foundCountLabel.Text = string.format("พบ %d ห้อง", #visibleList)
+
+	local shownSet: { [number]: boolean } = {}
+	local mine = state.myQueue
+
+	for order, c in visibleList do
+		shownSet[c.Id] = true
+		local entry = getOrMakeCard(c)
+		entry.data = c
+		entry.frame.Visible = true
+		entry.frame.LayoutOrder = order
+
+		local players = math.min(c.Players + c.Pending, c.Max)
+		local ratio = if c.Max > 0 then players / c.Max else 0
+		local statusText, statusColor = roomStatusStyle(players, c.Max)
+		local isMine = (mine ~= nil and mine.cityId == c.Id)
+
+		entry.nameLbl.Text = c.Name
+		entry.tagLbl.Text = c.Tag or (if state.mock then "โหมดจำลอง Studio" else "")
+		entry.tagLbl.TextColor3 = if c.Tag then P.Gold else P.Sub
+		entry.pillText.Text = statusText
+		entry.pillText.TextColor3 = statusColor
+		entry.pill.BackgroundColor3 = statusColor
+		entry.pillStroke.Color = statusColor
+
+		entry.gauge.centerLabel.Text = tostring(players)
+		entry.gauge.subLabel.Text = string.format("จาก %d คน", c.Max)
+		entry.gauge.setProgress(ratio, statusColor)
+
+		local samples = c.SamplePlayers or {}
+		local shownAvatars = 0
+		for i = 1, 5 do
+			local sp = samples[i]
+			if sp then
+				entry.avatarImgs[i].Image = avatarThumb(sp.id)
+				entry.avatarImgs[i].Visible = true
+				shownAvatars += 1
+			else
+				entry.avatarImgs[i].Visible = false
+			end
+		end
+		local extraCount = math.max(0, players - shownAvatars)
+		entry.plusLabel.Text = if extraCount > 0 then ("+" .. tostring(extraCount)) else ""
+
+		-- สถานะการ์ดเมื่อผู้เล่นกำลังเข้า (กรอบฟ้า + ปุ่ม "กำลังเข้า..." แบบภาพ 2!)
+		if isMine then
+			entry.stroke.Color = P.Cyan
+			entry.stroke.Thickness = 2.0
+			entry.joinBtn.Text = "กำลังเข้า..."
+			entry.joinBtn.BackgroundColor3 = Color3.fromRGB(22, 42, 56)
+			entry.joinBtn.TextColor3 = P.Cyan
+			entry.joinStroke.Color = P.Cyan
+		elseif players >= c.Max then
+			entry.stroke.Color = P.CardStroke
+			entry.stroke.Thickness = 1.2
+			entry.joinBtn.Text = "เข้าคิว"
+			entry.joinBtn.BackgroundColor3 = Color3.fromRGB(48, 22, 34)
+			entry.joinBtn.TextColor3 = P.Pink
+			entry.joinStroke.Color = P.Pink
+		elseif statusColor == P.Pink then
+			entry.stroke.Color = P.CardStroke
+			entry.stroke.Thickness = 1.2
+			entry.joinBtn.Text = "เข้าร่วม"
+			entry.joinBtn.BackgroundColor3 = P.Pink
+			entry.joinBtn.TextColor3 = Color3.fromRGB(20, 8, 16)
+			entry.joinStroke.Color = P.Pink
+		else
+			entry.stroke.Color = P.CardStroke
+			entry.stroke.Thickness = 1.2
+			entry.joinBtn.Text = "เข้าร่วม"
+			entry.joinBtn.BackgroundColor3 = P.CardAlt
+			entry.joinBtn.TextColor3 = P.Text
+			entry.joinStroke.Color = P.CardStroke
+		end
+	end
+
+	for id, entry in roomCards do
+		if not shownSet[id] then
+			entry.frame.Visible = false
+		end
+	end
+
+	-- อัปเดตหน้า QUEUE SYSTEM GUI (ภาพ 2)
+	if mine then
+		if lastQueueCityId ~= mine.cityId then
+			lastQueueCityId = mine.cityId
+			queueLocalStart = os.clock()
+		end
+		queueOverlay.Visible = true
+		local targetCity = nil
+		for _, c in cities do
+			if c.Id == mine.cityId then
+				targetCity = c
+				break
+			end
+		end
+		local cName = if targetCity then targetCity.Name else "เซิร์ฟเวอร์"
+		local cPlayers = if targetCity then math.min(targetCity.Players + targetCity.Pending, targetCity.Max) else 0
+		local cMax = if targetCity then targetCity.Max else 50
+
+		if mine.teleporting then
+			qTitle.Text = "ถึงคิวแล้ว! กำลังวาปเข้า " .. cName
+			qSub.Text = "กำลังเปิดหน้าโหลดและเชื่อมต่อไปยัง Place ปลายทาง..."
+			qCancelBtn.Visible = false
+		else
+			qTitle.Text = "กำลังเข้าเซิร์ฟ " .. cName
+			qSub.Text = "เมื่อถึงคิว ระบบจะวาปไปยัง Place ปลายทางให้อัตโนมัติ"
+			qCancelBtn.Visible = true
+		end
+		qPosLabel.Text = string.format("%d / %d", mine.position or 1, mine.total or math.max(1, mine.position or 1))
+		qPlayersLabel.Text = string.format("%d/%d", cPlayers, cMax)
+	else
+		lastQueueCityId = nil
+		queueOverlay.Visible = false
+	end
+end
+
+-- Events ปุ่มกรอง/ค้นหา
+tabTrainBtn.Activated:Connect(function()
+	activeCategory = "Training"
+	if latestState then render(latestState) end
+end)
+tabRpBtn.Activated:Connect(function()
+	activeCategory = "Roleplay"
+	if latestState then render(latestState) end
+end)
+sortIdBtn.Activated:Connect(function()
+	sortMode = "id"
+	if latestState then render(latestState) end
+end)
+sortHighBtn.Activated:Connect(function()
+	sortMode = "high"
+	if latestState then render(latestState) end
+end)
+sortFreeBtn.Activated:Connect(function()
+	sortMode = "free"
+	if latestState then render(latestState) end
+end)
+hideFullBtn.Activated:Connect(function()
+	hideFull = not hideFull
+	if latestState then render(latestState) end
+end)
+searchInput:GetPropertyChangedSignal("Text"):Connect(function()
+	searchText = searchInput.Text or ""
+	if latestState then render(latestState) end
+end)
+bestRoomBtn.Activated:Connect(function()
+	if not latestState then return end
+	local best = findBestCity(latestState.cities or {}, activeCategory)
+	if best then
+		JoinRemote:FireServer(best.Id)
 	end
 end)
-
 refreshBtn.Activated:Connect(function()
 	RefreshRemote:FireServer()
 end)
 
-local function render(state)
-	latestState = state
-	mockBadge.Visible = state.mock == true
-	warpBar.Visible = state.canDirectWarp == true
-
-	local totalOnline = 0
-	local totalMax = 0
-	local readyCount = 0
-
-	for order, city in state.cities do
-		local card = cards[city.Id]
-		if not card then
-			card = makeCard(city.Id, order)
-			cards[city.Id] = card
-		end
-		local players = math.min(city.Players + city.Pending, city.Max)
-		local ratio = if city.Max > 0 then players / city.Max else 0
-		local full = players >= city.Max
-
-		totalOnline += players
-		totalMax += city.Max
-		if city.Configured or state.mock then
-			readyCount += 1
-		end
-
-		card.name.Text = city.Name
-		card.desc.Text = city.Description or ""
-		card.count.Text = string.format("👥 %d / %d คน", players, city.Max)
-		TweenService:Create(card.fill, TweenInfo.new(0.35), { Size = UDim2.new(ratio, 0, 1, 0) }):Play()
-
-		if city.Configured then
-			card.placeTag.Text = "พร้อมวาป • ID " .. tostring(city.PlaceId)
-			card.placeTag.TextColor3 = T.Green
-		elseif state.mock then
-			card.placeTag.Text = "โหมด Studio"
-			card.placeTag.TextColor3 = T.Yellow
-		else
-			card.placeTag.Text = "รอใส่ PlaceId"
-			card.placeTag.TextColor3 = T.Red
-		end
-
-		local color = T.Green
-		local statusText = "ว่าง"
-		if not city.Configured and not state.mock then
-			color = T.Yellow
-			statusText = "ยังไม่ตั้ง PlaceId"
-		elseif full then
-			color = T.Red
-			statusText = "เต็ม"
-		elseif ratio >= 0.8 then
-			color = T.Yellow
-			statusText = "ใกล้เต็ม"
-		elseif not city.Online and players == 0 then
-			statusText = "พร้อมเปิด"
-		end
-		card.fill.BackgroundColor3 = color
-		card.dot.BackgroundColor3 = color
-		card.status.Text = statusText
-		card.queue.Text = if city.Queue > 0 then string.format("คิวรอ %d คน", city.Queue) else ""
-
-		local mine = state.myQueue
-		if mine and mine.cityId == city.Id then
-			if mine.teleporting then
-				card.button.Text = "กำลังวาป..."
-				card.button.BackgroundColor3 = T.Green
-			else
-				card.button.Text = "ออกจากคิว"
-				card.button.BackgroundColor3 = T.PanelLight
-			end
-		elseif not city.Configured and not state.mock then
-			card.button.Text = "รอตั้ง PlaceId"
-			card.button.BackgroundColor3 = T.PanelLight
-		elseif full or city.Queue > 0 then
-			card.button.Text = "เข้าคิว"
-			card.button.BackgroundColor3 = T.Accent2
-		else
-			card.button.Text = "เข้าเซิร์ฟ"
-			card.button.BackgroundColor3 = T.Accent
+-- ลูปหมุน spinner และนับเวลารอคิว
+local spinFrames = { "◐", "◓", "◑", "◒" }
+task.spawn(function()
+	local i = 1
+	while true do
+		task.wait(0.16)
+		i = (i % #spinFrames) + 1
+		if queueOverlay.Visible then
+			qSpinner.Text = spinFrames[i]
+			local elapsed = math.max(0, math.floor(os.clock() - queueLocalStart))
+			qTimerLabel.Text = string.format("%02d:%02d", math.floor(elapsed / 60), elapsed % 60)
 		end
 	end
-
-	-- แสดง ExtraPlaces (ถ้าตั้งค่าไว้ใน Config.ExtraPlaces)
-	for i, frame in extraCards do
-		frame:Destroy()
-		extraCards[i] = nil
-	end
-	if type(state.extraPlaces) == "table" then
-		for idx, item in state.extraPlaces do
-			if type(item) == "table" and type(item.PlaceId) == "number" and item.PlaceId > 0 then
-				makeExtraCard(idx, item :: any, 100 + idx)
-			end
-		end
-	end
-
-	summaryLabel.Text = string.format("ออนไลน์รวม %d/%d คน  •  พร้อมใช้งาน %d เซิร์ฟ", totalOnline, totalMax, readyCount)
-
-	local mine = state.myQueue
-	if mine then
-		queueBar.Visible = true
-		queueBar.Position = UDim2.new(0.5, 0, 1, if warpBar.Visible then -74 else -24)
-		local cityName = "?"
-		for _, city in state.cities do
-			if city.Id == mine.cityId then
-				cityName = city.Name
-			end
-		end
-		if mine.teleporting then
-			queueTitle.Text = "ถึงคิวแล้ว! กำลังเดินทางไป " .. cityName
-			queueSub.Text = "กำลังเชื่อมต่อและเปิดหน้าโหลด..."
-			leaveBtn.Visible = false
-		else
-			if mine.position then
-				queueTitle.Text = string.format("คิวที่ %d / %d  •  %s", mine.position, mine.total or mine.position, cityName)
-			else
-				queueTitle.Text = "กำลังเข้าคิว " .. cityName .. " ..."
-			end
-			queueSub.Text = "เมื่อมีที่ว่าง ระบบจะพาเข้าเซิร์ฟให้อัตโนมัติ"
-			leaveBtn.Visible = true
-		end
-	else
-		queueBar.Visible = false
-	end
-
-	local bottomReserve = 30
-	if warpBar.Visible then
-		bottomReserve += 58
-	end
-	if queueBar.Visible then
-		bottomReserve += 92
-	end
-	list.Size = UDim2.new(0.94, 0, 1, -(198 + bottomReserve))
-end
+end)
 
 StateRemote.OnClientEvent:Connect(render)
 NoticeRemote.OnClientEvent:Connect(function(text, kind)
@@ -759,8 +1569,10 @@ NoticeRemote.OnClientEvent:Connect(function(text, kind)
 end)
 TeleportStateRemote.OnClientEvent:Connect(function(status: string, title: string, detail: string?)
 	if status == "starting" then
+		queueOverlay.Visible = false
 		TeleportUI.Show(title, detail, false)
 	elseif status == "mock" then
+		queueOverlay.Visible = false
 		TeleportUI.Show(title, detail, true)
 	elseif status == "failed" then
 		TeleportUI.Hide()

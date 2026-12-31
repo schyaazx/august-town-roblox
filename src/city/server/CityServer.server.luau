@@ -61,26 +61,72 @@ Shop.Init()
 Admin.Init()
 Presence.Start()
 
--- ค่าเลือดตอนเกิดครั้งถัดไป + เกิดที่โรงพยาบาลไหม
-local nextSpawn: { [Player]: { health: number, hospital: boolean } } = {}
+-- ค่าเลือดตอนเกิดครั้งถัดไป + เกิดที่โรงพยาบาลไหม + ตำแหน่งที่ออกครั้งก่อน (ภาพ 4)
+local State = require(Server.State)
+local Workspace = game:GetService("Workspace")
+
+local nextSpawn: { [Player]: { health: number, hospital: boolean, savedCf: CFrame? } } = {}
+local lastValidTransform: { [Player]: { number } } = {}
+
+local function captureTransform(player: Player)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if char and char.Parent == Workspace and root and root.Position.Y > -10 and Health.IsAlive(char) then
+		local lv = root.CFrame.LookVector
+		local yaw = math.atan2(-lv.X, -lv.Z)
+		lastValidTransform[player] = { root.Position.X, root.Position.Y, root.Position.Z, yaw }
+	end
+end
+
+-- อัปเดตตำแหน่งล่าสุดทุก 1 วิ เผื่อ Character ถูกลบก่อน PlayerRemoving เรียก BeforeSave
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, p in Players:GetPlayers() do
+			captureTransform(p)
+		end
+	end
+end)
 
 PlayerData.BeforeSave = function(player, data)
+	captureTransform(player)
 	if player.Character then
 		data.Health = Health.GetSaveHealth(player)
 	end
 	data.Armor = Health.GetArmor(player)
+	if data.Health > 0 and lastValidTransform[player] then
+		data.LastPos = table.clone(lastValidTransform[player])
+	elseif data.Health <= 0 then
+		data.LastPos = nil
+	end
 end
 
-local function spawnPlayer(player: Player, health: number, hospital: boolean)
+local function safeGroundCFrame(char: Model, rawCf: CFrame): CFrame
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { char }
+	local hit = Workspace:Raycast(rawCf.Position + Vector3.new(0, 4, 0), Vector3.new(0, -10, 0), params)
+	if hit then
+		local distFromHit = rawCf.Position.Y - hit.Position.Y
+		if distFromHit < 2.8 then
+			local pos = Vector3.new(rawCf.Position.X, hit.Position.Y + 3.0, rawCf.Position.Z)
+			local _, ry, _ = rawCf:ToEulerAnglesYXZ()
+			return CFrame.new(pos) * CFrame.Angles(0, ry, 0)
+		end
+	end
+	return rawCf
+end
+
+local function spawnPlayer(player: Player, health: number, hospital: boolean, savedCf: CFrame?)
 	if not player.Parent then
 		return
 	end
-	nextSpawn[player] = { health = health, hospital = hospital }
+	nextSpawn[player] = { health = health, hospital = hospital, savedCf = savedCf }
 	player:LoadCharacterAsync()
 end
 
 local function onCharacter(player: Player, char: Model)
-	local info = nextSpawn[player] or { health = Config.Player.MaxHealth, hospital = false }
+	local info = nextSpawn[player] or { health = Config.Player.MaxHealth, hospital = false, savedCf = nil }
 	nextSpawn[player] = nil
 
 	Health.SetupCharacter(player, char, info.health)
@@ -88,7 +134,22 @@ local function onCharacter(player: Player, char: Model)
 		local cf = MapBuilder.GetHospitalCFrame()
 		if cf then
 			char:PivotTo(cf)
+			task.defer(function()
+				if char.Parent then
+					char:PivotTo(cf)
+					captureTransform(player)
+				end
+			end)
 		end
+	elseif info.savedCf then
+		local targetCf = safeGroundCFrame(char, info.savedCf)
+		char:PivotTo(targetCf)
+		task.defer(function()
+			if char.Parent then
+				char:PivotTo(targetCf)
+				captureTransform(player)
+			end
+		end)
 	end
 	task.spawn(NameTags.Attach, player, char)
 	Inventory.Sync(player)
@@ -103,7 +164,7 @@ local function onCharacter(player: Player, char: Model)
 		handled = true
 		task.wait(2)
 		if player.Parent and (player.Character == char or player.Character == nil) then
-			spawnPlayer(player, Config.Downed.RespawnHealth, true)
+			spawnPlayer(player, Config.Downed.RespawnHealth, true, nil)
 		end
 	end
 	if hum then
@@ -118,7 +179,8 @@ end
 
 Health.OnRespawnRequest = function(player)
 	Inventory.Unequip(player)
-	spawnPlayer(player, Config.Downed.RespawnHealth, true)
+	lastValidTransform[player] = nil
+	spawnPlayer(player, Config.Downed.RespawnHealth, true, nil)
 	Remotes.Notify:FireClient(player, "คุณถูกส่งตัวไปโรงพยาบาล", "info")
 end
 
@@ -126,6 +188,9 @@ local function onPlayerAdded(player: Player)
 	if not Presence.CheckPlayer(player) then
 		return
 	end
+	player.CharacterRemoving:Connect(function()
+		captureTransform(player)
+	end)
 	player.CharacterAdded:Connect(function(char)
 		onCharacter(player, char)
 	end)
@@ -135,13 +200,29 @@ local function onPlayerAdded(player: Player)
 	local data = PlayerData.Get(player) :: PlayerData.Data
 	player:SetAttribute("Armor", data.Armor)
 	player:SetAttribute("Money", data.Money)
+
+	-- กันโดนตีระหว่างหน้าโหลด 0% -> 100%
+	State.get(player).dodgeUntil = os.clock() + 15
+
 	if data.Health <= 0 then
-		spawnPlayer(player, Config.Downed.RespawnHealth, true)
+		data.LastPos = nil
+		spawnPlayer(player, Config.Downed.RespawnHealth, true, nil)
+	elseif data.LastPos and #data.LastPos >= 3 then
+		local lp = data.LastPos
+		local savedCf = CFrame.new(lp[1], lp[2], lp[3]) * CFrame.Angles(0, lp[4] or 0, 0)
+		spawnPlayer(player, data.Health, false, savedCf)
 	else
-		spawnPlayer(player, data.Health, false)
+		spawnPlayer(player, data.Health, false, nil)
 	end
 	Remotes.Notify:FireClient(player, "ยินดีต้อนรับสู่ " .. Presence.City.Name, "info")
 end
+
+Remotes.ClientLoaded.OnServerEvent:Connect(function(player)
+	local s = State.get(player)
+	if s.dodgeUntil > os.clock() then
+		s.dodgeUntil = 0
+	end
+end)
 
 Players.PlayerAdded:Connect(onPlayerAdded)
 for _, p in Players:GetPlayers() do
@@ -170,9 +251,15 @@ local function releasePendingClaim(player: Player)
 end
 
 Players.PlayerRemoving:Connect(function(player)
+	captureTransform(player)
 	nextSpawn[player] = nil
 	lastSwitchAt[player] = nil
 	releasePendingClaim(player)
+	task.delay(10, function()
+		if not player.Parent then
+			lastValidTransform[player] = nil
+		end
+	end)
 end)
 
 Remotes.GetServers.OnServerInvoke = function(player: Player)

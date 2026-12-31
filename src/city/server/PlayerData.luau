@@ -26,6 +26,7 @@ export type Data = {
 	Health: number,
 	Armor: number,
 	Inventory: { [string]: Slot },
+	LastPos: { number }?, -- { x, y, z, yaw }
 	SessionJob: string?,
 	SessionTime: number?,
 }
@@ -46,7 +47,7 @@ local profiles: { [Player]: Data } = {}
 local canSave: { [Player]: boolean } = {}
 local saving: { [Player]: boolean } = {}
 
--- ให้โมดูลอื่นเติมค่าล่าสุด (เลือด/เกราะ) ก่อนเซฟ
+-- ให้โมดูลอื่นเติมค่าล่าสุด (เลือด/เกราะ/ตำแหน่ง) ก่อนเซฟ
 PlayerData.BeforeSave = nil :: ((player: Player, data: Data) -> ())?
 
 local function defaultData(): Data
@@ -64,7 +65,12 @@ local function defaultData(): Data
 		Health = Config.Player.MaxHealth,
 		Armor = 0,
 		Inventory = inv,
+		LastPos = nil,
 	}
+end
+
+local function isFinite(n: any): boolean
+	return type(n) == "number" and n == n and n > -math.huge and n < math.huge
 end
 
 -- เติม field ที่ขาด / ลบไอเทมที่ไม่มีแล้ว
@@ -77,6 +83,20 @@ local function reconcile(data: any): Data
 	data.Money = if type(data.Money) == "number" then math.max(0, math.floor(data.Money)) else def.Money
 	data.Health = if type(data.Health) == "number" then math.clamp(data.Health, 0, Config.Player.MaxHealth) else def.Health
 	data.Armor = if type(data.Armor) == "number" then math.clamp(data.Armor, 0, Config.Player.MaxArmor) else 0
+	if
+		type(data.LastPos) == "table"
+		and isFinite(data.LastPos[1])
+		and isFinite(data.LastPos[2])
+		and isFinite(data.LastPos[3])
+		and data.LastPos[2] > -15
+		and math.abs(data.LastPos[1]) < 50000
+		and math.abs(data.LastPos[3]) < 50000
+	then
+		local yaw = if isFinite(data.LastPos[4]) then data.LastPos[4] else 0
+		data.LastPos = { data.LastPos[1], data.LastPos[2], data.LastPos[3], yaw }
+	else
+		data.LastPos = nil
+	end
 	local inv = {}
 	if type(data.Inventory) == "table" then
 		for key, slot in data.Inventory do

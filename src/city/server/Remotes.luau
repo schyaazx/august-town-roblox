@@ -27,6 +27,7 @@ return {
 	RequestRespawn = Net.Event("RequestRespawn"),
 	BackToLobby = Net.Event("BackToLobby"),
 	SwitchServer = Net.Event("SwitchServer"), -- (action: "city"|"lobby"|"place", targetId: number?, label: string?)
+	ClientLoaded = Net.Event("ClientLoaded"), -- Client แจ้งเมื่อโหลด 100% เสร็จ
 	AdminAction = Net.Event("AdminAction"), -- (command: string, targetUserId: number?)
 	Buy = Net.Function("Buy"), -- (itemId, count) -> (ok, message)
 	GetServers = Net.Function("GetServers"), -- () -> { currentCityId, lobbyPlaceId, mock, canDirectWarp, cities, extraPlaces }

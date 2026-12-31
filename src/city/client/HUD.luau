@@ -212,13 +212,13 @@ function HUD.Init(screen: ScreenGui)
 	local armorFill, armorText = makeBar(62, "🛡️", T.Armor)
 
 	-- =========================================================
-	-- 3) Hotbar 1-5 (ล่างกลาง)
+	-- 3) Hotbar 1-7 (ล่างกลาง)
 	-- =========================================================
 	local hotbar = UI.new("Frame", {
 		Name = "Hotbar",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -16),
-		Size = UDim2.fromOffset(Config.Player.HotbarSlots * 64 + 12, 68),
+		Size = UDim2.fromOffset(Config.Player.HotbarSlots * 56 + 12, 62),
 		BackgroundColor3 = T.Panel,
 		BackgroundTransparency = 0.15,
 		Parent = screen,
@@ -247,7 +247,7 @@ function HUD.Init(screen: ScreenGui)
 	for i = 1, Config.Player.HotbarSlots do
 		local btn = UI.new("TextButton", {
 			LayoutOrder = i,
-			Size = UDim2.fromOffset(56, 56),
+			Size = UDim2.fromOffset(50, 50),
 			BackgroundColor3 = T.PanelLight,
 			Text = "",
 			AutoButtonColor = true,
@@ -561,7 +561,7 @@ function HUD.Init(screen: ScreenGui)
 		"• C = พุ่งหลบ | Z = รำ FiveM | X = ท่าทาง",
 		"• 💥 ไม้ตีติด 100 : ยืนหันหน้าประจันกันตรง ๆ ในระยะไม้ = ตีติด 100 ทันที! (มุมอื่นสุ่มติด)",
 		"• 🔪 ปากฉลาม : แทงไว สวนไม้ได้ และมีโอกาสสุ่มติดอีโมทีเดียวสลบ",
-		"• เลข 1-5 : ช่องลัด | I : กระเป๋า | M : ย้ายเซิร์ฟ / วาปข้าม Place | F2 : แอดมิน",
+		"• เลข 1-7 : ช่องลัด | I : กระเป๋า | M : ย้ายเซิร์ฟ / วาปข้าม Place | F2 : แอดมิน",
 	}, "\n")
 
 	UI.label({

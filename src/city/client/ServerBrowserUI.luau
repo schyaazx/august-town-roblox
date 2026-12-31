@@ -1,9 +1,8 @@
 --[[
-	ServerBrowserUI — หน้าต่างเลือกเซิร์ฟ / ย้ายเมือง / วาปข้าม Place ภายในเกม (กด M หรือกดแถบเซิร์ฟมุมขวาบน)
-	- แสดงสถานะเซิร์ฟ 1/2/3 สด พร้อมหลอดจำนวนคนและป้าย "อยู่เซิร์ฟนี้"
-	- แสดง ExtraPlaces (ถ้าตั้งค่าไว้ใน Config.ExtraPlaces)
-	- ปุ่มกลับหน้า Lobby + ช่องกรอกเลข PlaceId เพื่อวาปข้ามแมพ (Admin / Studio / AllowDirectPlaceIdWarp = "all")
-	- เชื่อม TeleportStatus เข้ากับ TeleportUI เพื่อให้หน้าโหลด FiveM ขึ้นต่อเนื่อง
+	ServerBrowserUI — หน้าต่างย้ายเซิร์ฟ / วาปข้าม Place ในเมือง (กด M หรือคลิกชื่อเซิร์ฟมุมขวาบน)
+	- มีแท็บ โหมดเทรนนิ่ง / August Roleplay + วงแหวนจำนวนคน
+	- กดย้ายห้อง -> ขึ้นแถบคิว Queue System พร้อมปุ่มยกเลิก (Cancel) 1.0 วิ ก่อนวาปเข้าหน้าโหลด 0%
+	- รองรับปุ่มกลับ Lobby และช่องวาปตรงด้วยเลข PlaceId (Admin/Studio)
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,12 +14,25 @@ local TeleportUI = require(ReplicatedStorage.Shared.TeleportUI)
 local UI = require(ReplicatedStorage.Shared.UI)
 local ClientState = require(script.Parent.ClientState)
 
-local T = UI.Theme
 local GetServers = Net.Function("GetServers")
 local SwitchServer = Net.Event("SwitchServer")
 local TeleportStatus = Net.Event("TeleportStatus")
 
 local ServerBrowserUI = {}
+
+local P = {
+	Card = Color3.fromRGB(13, 16, 26),
+	CardAlt = Color3.fromRGB(20, 24, 38),
+	Stroke = Color3.fromRGB(40, 48, 70),
+	Cyan = Color3.fromRGB(78, 208, 245),
+	Pink = Color3.fromRGB(244, 92, 162),
+	Purple = Color3.fromRGB(178, 134, 255),
+	Gold = Color3.fromRGB(238, 188, 72),
+	Red = Color3.fromRGB(240, 74, 92),
+	Text = Color3.fromRGB(242, 244, 252),
+	Sub = Color3.fromRGB(152, 160, 184),
+	Track = Color3.fromRGB(26, 30, 46),
+}
 
 local function playClick()
 	local s = Instance.new("Sound")
@@ -34,25 +46,30 @@ local function playClick()
 end
 
 function ServerBrowserUI.Init(screen: ScreenGui)
+	local activeTab = "Roleplay"
+	local pendingToken = 0
+	local pendingCityId: number? = nil
+	local lastData: any = nil
+
 	local modal = UI.new("Frame", {
 		Name = "ServerBrowserModal",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.49),
-		Size = UDim2.fromOffset(540, 440),
-		BackgroundColor3 = T.Panel,
+		Size = UDim2.fromOffset(660, 470),
+		BackgroundColor3 = P.Card,
 		Visible = false,
 		ZIndex = 28,
 		Parent = screen,
 	}, {
-		UI.corner(14),
-		UI.stroke(T.Accent2, 1.6, 0.15),
+		UI.corner(16),
+		UI.stroke(P.Cyan, 1.5, 0.25),
 		UI.padding(16),
 	})
 
 	UI.label({
-		Size = UDim2.new(1, -135, 0, 28),
-		Text = "🌐 เลือกเซิร์ฟ / วาปข้าม Place",
-		TextSize = 18,
+		Size = UDim2.new(1, -140, 0, 26),
+		Text = "🌐 Server Portal • ย้ายเซิร์ฟ / วาปข้าม Place",
+		TextSize = 17,
 		ZIndex = 29,
 		Parent = modal,
 	})
@@ -61,19 +78,19 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -38, 0, 0),
 		Size = UDim2.fromOffset(88, 28),
-		BackgroundColor3 = T.PanelLight,
-		Text = "🔄 รีเฟรช",
+		BackgroundColor3 = P.CardAlt,
+		Text = "↻ รีเฟรช",
 		TextSize = 12,
 		ZIndex = 29,
 		Parent = modal,
 	})
-	UI.stroke(T.Stroke, 1, 0.25).Parent = refreshBtn
+	UI.stroke(P.Stroke, 1, 0.25).Parent = refreshBtn
 
 	local closeBtn = UI.button({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
 		Size = UDim2.fromOffset(30, 28),
-		BackgroundColor3 = T.PanelLight,
+		BackgroundColor3 = P.CardAlt,
 		Text = "✕",
 		TextSize = 14,
 		ZIndex = 29,
@@ -81,23 +98,51 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 	})
 	closeBtn.Activated:Connect(function()
 		playClick()
+		pendingToken += 1
+		pendingCityId = nil
 		ClientState.SetPanel(nil)
 	end)
 
-	local infoLbl = UI.label({
-		Position = UDim2.fromOffset(0, 32),
-		Size = UDim2.new(1, 0, 0, 18),
-		Text = "กำลังโหลดข้อมูลเซิร์ฟ...",
-		TextSize = 12,
-		Font = UI.FontRegular,
-		TextColor3 = T.SubText,
+	-- แท็บโหมด
+	local tabRow = UI.new("Frame", {
+		Position = UDim2.fromOffset(0, 34),
+		Size = UDim2.new(1, 0, 0, 32),
+		BackgroundTransparency = 1,
 		ZIndex = 29,
 		Parent = modal,
 	})
+	local tabRp = UI.button({
+		Size = UDim2.fromOffset(160, 30),
+		BackgroundColor3 = P.CardAlt,
+		Text = "🏠 August Roleplay",
+		TextSize = 12,
+		ZIndex = 29,
+		Parent = tabRow,
+	})
+	local tabTrain = UI.button({
+		Position = UDim2.fromOffset(168, 0),
+		Size = UDim2.fromOffset(130, 30),
+		BackgroundColor3 = P.CardAlt,
+		Text = "⚔️ เทรนนิ่ง",
+		TextSize = 12,
+		ZIndex = 29,
+		Parent = tabRow,
+	})
+	local infoLbl = UI.label({
+		Position = UDim2.fromOffset(312, 0),
+		Size = UDim2.new(1, -312, 0, 30),
+		Text = "กำลังโหลด...",
+		TextSize = 11,
+		Font = UI.FontRegular,
+		TextColor3 = P.Sub,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 29,
+		Parent = tabRow,
+	})
 
 	local scroll = UI.new("ScrollingFrame", {
-		Position = UDim2.fromOffset(0, 56),
-		Size = UDim2.new(1, 0, 1, -162),
+		Position = UDim2.fromOffset(0, 74),
+		Size = UDim2.new(1, 0, 1, -176),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
@@ -106,49 +151,83 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 		ZIndex = 29,
 		Parent = modal,
 	}, {
-		UI.new("UIListLayout", {
-			Padding = UDim.new(0, 8),
+		UI.new("UIGridLayout", {
+			CellSize = UDim2.fromOffset(196, 134),
+			CellPadding = UDim2.fromOffset(10, 10),
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
-		UI.new("UIPadding", { PaddingRight = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4) }),
+		UI.new("UIPadding", { PaddingBottom = UDim.new(0, 6) }),
 	})
 
-	-- ส่วนด้านล่าง: ช่องวาป PlaceId + ปุ่มกลับ Lobby
+	-- แถบ Queue / Cancel ชั่วคราวก่อนส่งคำขอวาป
+	local queueStrip = UI.new("Frame", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, -94),
+		Size = UDim2.new(1, 0, 0, 36),
+		BackgroundColor3 = Color3.fromRGB(16, 40, 56),
+		Visible = false,
+		ZIndex = 30,
+		Parent = modal,
+	}, {
+		UI.corner(9),
+		UI.stroke(P.Cyan, 1.2, 0.15),
+	})
+	local queueStripText = UI.label({
+		Position = UDim2.fromOffset(12, 0),
+		Size = UDim2.new(1, -120, 1, 0),
+		Text = "",
+		TextSize = 12,
+		TextColor3 = P.Cyan,
+		ZIndex = 31,
+		Parent = queueStrip,
+	})
+	local queueCancelBtn = UI.button({
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -6, 0.5, 0),
+		Size = UDim2.fromOffset(92, 26),
+		BackgroundColor3 = Color3.fromRGB(72, 22, 34),
+		Text = "ยกเลิก",
+		TextSize = 12,
+		TextColor3 = Color3.fromRGB(255, 168, 182),
+		ZIndex = 31,
+		Parent = queueStrip,
+	})
+
+	-- ช่อง PlaceId วาปตรง
 	local warpRow = UI.new("Frame", {
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, -50),
-		Size = UDim2.new(1, 0, 0, 38),
+		Position = UDim2.new(0, 0, 1, -48),
+		Size = UDim2.new(1, 0, 0, 36),
 		BackgroundTransparency = 1,
 		Visible = false,
 		ZIndex = 29,
 		Parent = modal,
 	})
-
 	local warpInput = UI.new("TextBox", {
-		Size = UDim2.new(1, -118, 1, 0),
-		BackgroundColor3 = T.Bg,
+		Size = UDim2.new(1, -116, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(8, 10, 18),
 		Text = "",
 		PlaceholderText = "🧭 ใส่เลข PlaceId เพื่อวาปไปแมพอื่นโดยตรง...",
-		PlaceholderColor3 = T.SubText,
-		TextColor3 = T.Text,
-		TextSize = 13,
+		PlaceholderColor3 = P.Sub,
+		TextColor3 = P.Text,
+		TextSize = 12,
 		Font = UI.FontRegular,
 		ClearTextOnFocus = false,
 		ZIndex = 30,
 		Parent = warpRow,
 	}, {
 		UI.corner(8),
-		UI.stroke(T.Stroke, 1, 0.25),
+		UI.stroke(P.Stroke, 1, 0.25),
 		UI.new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
 	})
-
 	local warpBtn = UI.button({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(110, 38),
-		BackgroundColor3 = T.Accent2,
+		Size = UDim2.fromOffset(108, 36),
+		BackgroundColor3 = P.Purple,
 		Text = "วาปเลย",
-		TextSize = 14,
+		TextSize = 13,
+		TextColor3 = Color3.fromRGB(20, 12, 30),
 		ZIndex = 30,
 		Parent = warpRow,
 	})
@@ -159,231 +238,190 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 		if id and id > 0 then
 			ClientState.SetPanel(nil)
 			SwitchServer:FireServer("place", id, "Place #" .. tostring(id))
-		else
-			infoLbl.Text = "⚠️ กรุณาใส่เลข PlaceId ที่เป็นตัวเลขเท่านั้น"
-			infoLbl.TextColor3 = T.Yellow
 		end
 	end)
 
 	local lobbyBtn = UI.button({
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 40),
-		BackgroundColor3 = T.Accent,
-		Text = "🚪 กลับหน้าเลือกเซิร์ฟ (Lobby)",
+		Size = UDim2.new(1, 0, 0, 38),
+		BackgroundColor3 = P.Pink,
+		Text = "🚪 กลับหน้า Server Portal (Lobby)",
 		TextSize = 14,
+		TextColor3 = Color3.fromRGB(24, 10, 18),
 		ZIndex = 29,
 		Parent = modal,
 	})
 	lobbyBtn.Activated:Connect(function()
 		playClick()
+		pendingToken += 1
+		pendingCityId = nil
+		queueStrip.Visible = false
 		ClientState.SetPanel(nil)
 		SwitchServer:FireServer("lobby")
 	end)
 
-	local function clearList()
-		for _, child in scroll:GetChildren() do
-			if child:IsA("Frame") then
-				child:Destroy()
+	local render: () -> ()
+
+	queueCancelBtn.Activated:Connect(function()
+		playClick()
+		pendingToken += 1
+		pendingCityId = nil
+		queueStrip.Visible = false
+		render()
+	end)
+
+	local function clearGrid()
+		for _, ch in scroll:GetChildren() do
+			if ch:IsA("Frame") then
+				ch:Destroy()
 			end
 		end
 	end
 
-	local function renderServers(data: any)
-		clearList()
-		if type(data) ~= "table" then
-			infoLbl.Text = "โหลดข้อมูลเซิร์ฟไม่สำเร็จ กรุณากดรีเฟรช"
-			infoLbl.TextColor3 = T.Red
+	local function startQueueWarp(city: any)
+		pendingToken += 1
+		local tok = pendingToken
+		pendingCityId = city.Id
+		queueStrip.Visible = true
+		queueStripText.Text = "QUEUE SYSTEM • กำลังเข้า " .. tostring(city.Name) .. " (คิวที่ 1/1)"
+		render()
+		task.delay(1.1, function()
+			if pendingToken ~= tok then
+				return
+			end
+			pendingCityId = nil
+			queueStrip.Visible = false
+			ClientState.SetPanel(nil)
+			SwitchServer:FireServer("city", city.Id)
+		end)
+	end
+
+	function render()
+		clearGrid()
+		local isRp = (activeTab == "Roleplay")
+		tabRp.BackgroundColor3 = if isRp then P.Gold else P.CardAlt
+		tabRp.TextColor3 = if isRp then Color3.fromRGB(24, 16, 4) else P.Sub
+		tabTrain.BackgroundColor3 = if not isRp then P.Cyan else P.CardAlt
+		tabTrain.TextColor3 = if not isRp then Color3.fromRGB(8, 22, 30) else P.Sub
+
+		if type(lastData) ~= "table" then
 			return
 		end
 
-		local isMock = data.mock == true
-		warpRow.Visible = data.canDirectWarp == true
-		scroll.Size = UDim2.new(1, 0, 1, if warpRow.Visible then -162 else -118)
+		local isMock = lastData.mock == true
+		warpRow.Visible = (lastData.canDirectWarp == true)
+		local bottomH = 128 + (if warpRow.Visible then 46 else 0) + (if queueStrip.Visible then 42 else 0)
+		scroll.Size = UDim2.new(1, 0, 1, -bottomH)
+		infoLbl.Text = if isMock then "โหมด Studio • ข้อมูลจำลอง" else "บันทึกข้อมูลอัตโนมัติก่อนวาป"
 
-		if isMock then
-			infoLbl.Text = "โหมดทดสอบ Studio — กดย้ายเซิร์ฟเพื่อทดสอบหน้าโหลดวาปได้ทันที"
-			infoLbl.TextColor3 = T.Yellow
-		else
-			infoLbl.Text = "ข้อมูลผู้เล่นจะถูกบันทึกอัตโนมัติก่อนวาปย้ายเซิร์ฟ"
-			infoLbl.TextColor3 = T.SubText
-		end
-
-		local cities = data.cities or {}
-		local currentId = data.currentCityId
-		for idx, city in cities do
-			local isCurrent = city.Id == currentId
+		local currentId = lastData.currentCityId
+		local order = 0
+		for _, city in lastData.cities or {} do
+			if (city.Category or "Roleplay") ~= activeTab then
+				continue
+			end
+			order += 1
+			local isCurrent = (city.Id == currentId)
+			local isPending = (pendingCityId == city.Id)
 			local players = math.min((city.Players or 0) + (city.Pending or 0), city.Max or 50)
 			local maxP = math.max(1, city.Max or 50)
-			local ratio = math.clamp(players / maxP, 0, 1)
+			local ratio = players / maxP
 			local full = players >= maxP
+			local color = if full then P.Red elseif ratio >= 0.8 then P.Pink elseif ratio >= 0.55 then P.Purple else P.Cyan
 
 			local card = UI.new("Frame", {
-				LayoutOrder = idx,
-				Size = UDim2.new(1, 0, 0, 74),
-				BackgroundColor3 = T.PanelLight,
+				LayoutOrder = order,
+				BackgroundColor3 = P.CardAlt,
 				ZIndex = 30,
 				Parent = scroll,
 			}, {
-				UI.corner(10),
-				UI.stroke(if isCurrent then T.Green else T.Stroke, 1.2, if isCurrent then 0.1 else 0.35),
+				UI.corner(12),
+				UI.stroke(if isPending then P.Cyan elseif isCurrent then Color3.fromRGB(80, 220, 130) else P.Stroke, if isPending then 1.8 else 1.2, 0.2),
 			})
 
-			local dotCol = if full then T.Red elseif ratio >= 0.8 then T.Yellow else T.Green
-			UI.new("Frame", {
-				Position = UDim2.fromOffset(12, 16),
-				Size = UDim2.fromOffset(10, 10),
-				BackgroundColor3 = dotCol,
-				ZIndex = 31,
-				Parent = card,
-			}, { UI.corner(5) })
+			local g = UI.circularGauge(58, 6, P.CardAlt, P.Track, color)
+			g.root.Position = UDim2.fromOffset(10, 18)
+			g.root.ZIndex = 31
+			g.root.Parent = card
+			g.centerLabel.Text = tostring(players)
+			g.centerLabel.TextSize = 14
+			g.subLabel.Text = "/" .. tostring(maxP)
+			g.subLabel.TextSize = 9
+			g.setProgress(ratio, color)
 
 			UI.label({
-				Position = UDim2.fromOffset(28, 8),
-				Size = UDim2.new(1, -180, 0, 22),
-				Text = tostring(city.Name) .. (if isCurrent then "  (📍 อยู่เซิร์ฟนี้)" else ""),
-				TextSize = 16,
-				TextColor3 = if isCurrent then T.Green else T.Text,
+				Position = UDim2.fromOffset(78, 16),
+				Size = UDim2.new(1, -86, 0, 22),
+				Text = tostring(city.Name),
+				TextSize = 15,
 				ZIndex = 31,
 				Parent = card,
 			})
-
-			local statusHint = if city.Configured
-				then ("ID " .. tostring(city.PlaceId))
-				elseif isMock then "Studio"
-				else "รอตั้ง PlaceId"
 			UI.label({
-				Position = UDim2.fromOffset(28, 30),
-				Size = UDim2.new(1, -180, 0, 16),
-				Text = tostring(city.Description or "") .. " • " .. statusHint,
+				Position = UDim2.fromOffset(78, 38),
+				Size = UDim2.new(1, -86, 0, 34),
+				Text = if isCurrent then "📍 อยู่เซิร์ฟนี้" else (if full then "เต็มแล้ว" else (city.Tag or "พร้อมเข้าเล่น")),
 				TextSize = 11,
 				Font = UI.FontRegular,
-				TextColor3 = T.SubText,
+				TextColor3 = if isCurrent then Color3.fromRGB(80, 220, 130) elseif full then P.Red else P.Sub,
 				ZIndex = 31,
 				Parent = card,
 			})
 
-			local barBg = UI.new("Frame", {
-				Position = UDim2.fromOffset(12, 54),
-				Size = UDim2.new(1, -210, 0, 8),
-				BackgroundColor3 = T.Bg,
-				ZIndex = 31,
-				Parent = card,
-			}, { UI.corner(4) })
-			UI.new("Frame", {
-				Size = UDim2.fromScale(ratio, 1),
-				BackgroundColor3 = dotCol,
-				ZIndex = 32,
-				Parent = barBg,
-			}, { UI.corner(4) })
-
-			UI.label({
-				Position = UDim2.new(1, -190, 0, 48),
-				Size = UDim2.fromOffset(58, 18),
-				Text = string.format("%d/%d", players, maxP),
-				TextSize = 11,
-				TextColor3 = T.SubText,
-				TextXAlignment = Enum.TextXAlignment.Right,
+			local btn = UI.button({
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 10, 1, -10),
+				Size = UDim2.new(1, -20, 0, 32),
+				BackgroundColor3 = if isPending
+					then Color3.fromRGB(22, 46, 62)
+					elseif isCurrent or full or (not city.Configured and not isMock) then Color3.fromRGB(10, 12, 20)
+					else P.Pink,
+				Text = if isPending
+					then "กำลังเข้า..."
+					elseif isCurrent then "เซิร์ฟปัจจุบัน"
+					elseif full then "เต็ม"
+					elseif not city.Configured and not isMock then "รอตั้ง PlaceId"
+					else "เข้าร่วม",
+				TextSize = 12,
+				TextColor3 = if isPending then P.Cyan elseif isCurrent or full or (not city.Configured and not isMock) then P.Sub else Color3.fromRGB(22, 8, 18),
 				ZIndex = 31,
 				Parent = card,
 			})
-
-			local actionBtn = UI.button({
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -10, 0.5, 0),
-				Size = UDim2.fromOffset(116, 40),
-				Text = if isCurrent
-					then "เซิร์ฟปัจจุบัน"
-					elseif (not city.Configured and not isMock) then "รอตั้ง ID"
-					elseif full then "เซิร์ฟเต็ม"
-					else "วาปย้ายเซิร์ฟ",
-				TextSize = 13,
-				BackgroundColor3 = if isCurrent or (not city.Configured and not isMock) or full then T.Bg else T.Accent,
-				AutoButtonColor = not isCurrent and (city.Configured or isMock) and not full,
-				ZIndex = 31,
-				Parent = card,
-			})
-			if not isCurrent and (city.Configured or isMock) and not full then
-				actionBtn.Activated:Connect(function()
+			if not isCurrent and not full and (city.Configured or isMock) and not isPending then
+				btn.Activated:Connect(function()
 					playClick()
-					ClientState.SetPanel(nil)
-					SwitchServer:FireServer("city", city.Id)
+					startQueueWarp(city)
 				end)
-			end
-		end
-
-		local extras = data.extraPlaces
-		if type(extras) == "table" then
-			for idx, item in extras do
-				if type(item) == "table" and type(item.PlaceId) == "number" and item.PlaceId > 0 then
-					local card = UI.new("Frame", {
-						LayoutOrder = 100 + idx,
-						Size = UDim2.new(1, 0, 0, 58),
-						BackgroundColor3 = T.PanelLight,
-						ZIndex = 30,
-						Parent = scroll,
-					}, {
-						UI.corner(10),
-						UI.stroke(T.Accent2, 1, 0.3),
-					})
-					UI.label({
-						Position = UDim2.fromOffset(14, 10),
-						Size = UDim2.new(1, -140, 0, 20),
-						Text = "🧭 " .. tostring(item.Name),
-						TextSize = 14,
-						ZIndex = 31,
-						Parent = card,
-					})
-					UI.label({
-						Position = UDim2.fromOffset(14, 30),
-						Size = UDim2.new(1, -140, 0, 16),
-						Text = tostring(item.Description or "Place พิเศษ") .. " • ID " .. tostring(item.PlaceId),
-						TextSize = 11,
-						Font = UI.FontRegular,
-						TextColor3 = T.SubText,
-						ZIndex = 31,
-						Parent = card,
-					})
-					local goBtn = UI.button({
-						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.new(1, -10, 0.5, 0),
-						Size = UDim2.fromOffset(116, 36),
-						Text = "วาปไปแมพนี้",
-						TextSize = 13,
-						BackgroundColor3 = T.Accent2,
-						ZIndex = 31,
-						Parent = card,
-					})
-					goBtn.Activated:Connect(function()
-						playClick()
-						ClientState.SetPanel(nil)
-						SwitchServer:FireServer("place", item.PlaceId, item.Name)
-					end)
-				end
 			end
 		end
 	end
 
 	local loading = false
 	local function fetch()
-		if loading then
-			return
-		end
+		if loading then return end
 		loading = true
-		infoLbl.Text = "กำลังโหลดข้อมูลเซิร์ฟ..."
-		infoLbl.TextColor3 = T.SubText
-		local ok, result = pcall(function()
+		infoLbl.Text = "กำลังโหลด..."
+		local ok, res = pcall(function()
 			return GetServers:InvokeServer()
 		end)
 		loading = false
 		if ok then
-			renderServers(result)
+			lastData = res
+			render()
 		else
-			infoLbl.Text = "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ"
-			infoLbl.TextColor3 = T.Red
+			infoLbl.Text = "โหลดไม่สำเร็จ"
 		end
 	end
 
+	tabRp.Activated:Connect(function()
+		activeTab = "Roleplay"
+		render()
+	end)
+	tabTrain.Activated:Connect(function()
+		activeTab = "Training"
+		render()
+	end)
 	refreshBtn.Activated:Connect(function()
 		playClick()
 		task.spawn(fetch)
@@ -391,10 +429,14 @@ function ServerBrowserUI.Init(screen: ScreenGui)
 
 	ClientState.Changed:Connect(function(what)
 		if what == "panel" then
-			local open = ClientState.openPanel == "servers"
+			local open = (ClientState.openPanel == "servers")
 			modal.Visible = open
 			if open then
 				task.spawn(fetch)
+			else
+				pendingToken += 1
+				pendingCityId = nil
+				queueStrip.Visible = false
 			end
 		end
 	end)

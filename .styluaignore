@@ -1,0 +1,6 @@
+Packages/
+ServerPackages/
+boilerplate/
+src/city/server/BlinkServer.luau
+src/city/client/BlinkClient.luau
+src/shared/BlinkTypes.luau
